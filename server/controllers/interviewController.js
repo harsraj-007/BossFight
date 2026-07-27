@@ -1,5 +1,8 @@
 const Interview = require("../models/Interview");
 
+const creditService = require("../services/creditService");
+
+
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 
 const genAI = new GoogleGenerativeAI(
@@ -11,12 +14,13 @@ const model = genAI.getGenerativeModel({
     // model : "gemini-embedding-1"
     model : "gemini-3.1-flash-lite"
 
-});
+}); 
 
 
 const generateQuestions = async (req,res) =>{
     try {
         const { role, difficulty, experience, company  } = req.body;
+
 
 
         const prompt = `
@@ -76,6 +80,16 @@ const generateQuestions = async (req,res) =>{
             questions,
         });
 
+        const creditResult = await creditService.consumeInterviewCredits(req.user.userId);
+
+        if(!creditResult.success){
+            await Interview.findByIdAndDelete(interview._id);
+
+            return res.status(403).json({
+                error: creditResult.message
+            });
+        }
+
 
         // await Interview.create({
         //     userId: req.user.userId,
@@ -85,7 +99,8 @@ const generateQuestions = async (req,res) =>{
 
         res.json({
             questions,
-            interviewId: interview._id
+            interviewId: interview._id,
+            credits: creditResult.credits
         });
 
         

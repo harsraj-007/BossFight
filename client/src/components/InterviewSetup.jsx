@@ -1,5 +1,7 @@
 
 function InterviewSetup({
+    credits,
+
     role, setRole,
 
     difficulty, setDifficulty,
@@ -20,6 +22,11 @@ function InterviewSetup({
             />
 
             <br /><br />
+
+            <h3>Credits ⭐ {credits}</h3>
+
+            <br /><br />
+
       
             <label>Difficuly</label>
             <br />
@@ -68,9 +75,15 @@ function InterviewSetup({
             <br /><br />
 
 
-            <button onClick={generateQuestions}>
+            <button onClick={generateQuestions} disabled={credits<10}>
                 Generate Questions
             </button>
+
+            {
+                credits < 10 &&
+
+                <p> You need at least 10 credits to start an interview. </p>
+            }
         </div>
 
     );

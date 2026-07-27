@@ -9,10 +9,14 @@ const interviewRoutes = require("./routes/interviewRoutes");
 
 const authRoutes = require("./routes/authRoutes");
 
+const creditRoutes = require("./routes/creditRoutes");
+
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+app.use("/",creditRoutes);
 
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB Connected"))

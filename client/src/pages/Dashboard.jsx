@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {useNavigate} from "react-router-dom";
 import BASE_URL , {authHeaders} from "../services/api";
 import ReactMarkdown from "react-markdown";
@@ -28,7 +28,11 @@ function Dashboard() {
 
   const [overallFeedback, setOverallFeedback] = useState("");
 
+  const [credits, setCredits] = useState(0);
+
   const navigate = useNavigate();
+
+  useEffect(() => { fetchCredits(); }, []);
 
   const generateQuestions = async () => {
 
@@ -69,6 +73,7 @@ function Dashboard() {
     if (data.questions) {
         setQuestions(data.questions);
         setInterviewId(data.interviewId);
+        setCredits(data.credits);
     } 
 
     else {
@@ -78,6 +83,26 @@ function Dashboard() {
 
     // setQuestions(data.questions);
   };
+
+  const fetchCredits = async () => {
+
+    const response = await fetch(
+
+            `${BASE_URL}/credits`,
+
+            {
+                headers: authHeaders(),
+            }
+
+        );
+
+        const data = await response.json();
+
+        setCredits(data.credits);
+
+    };
+
+  
 
     const submitInterview = async () => {
 
@@ -120,6 +145,8 @@ function Dashboard() {
     <div>
 
       <InterviewSetup
+
+          credits = {credits}
 
           role={role}
           setRole={setRole}
