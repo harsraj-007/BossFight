@@ -2,183 +2,44 @@ const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
 const mongoose = require("mongoose");
+const rateLimit = require("express-rate-limit");
 
 dotenv.config();
 
 const interviewRoutes = require("./routes/interviewRoutes");
-
 const authRoutes = require("./routes/authRoutes");
-
 const creditRoutes = require("./routes/creditRoutes");
 
+// 1. Initialize Express FIRST
 const app = express();
 
+// 2. Setup Standard Middleware
 app.use(cors());
 app.use(express.json());
 
-app.use("/",creditRoutes);
+// 3. Setup Rate Limiter
+const apiLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 50, // Limit each IP to 50 requests per windowMs
+    message: { error: "Too many requests from this IP, please try again later." }
+});
 
+// Apply rate limiter globally (or you could apply it specifically to API routes)
+app.use("/", apiLimiter);
+
+// 4. Mount Routes
+// (Note: As discussed earlier, it's best practice to prefix these like "/api/credits", 
+// but we'll leave them as "/" to match your current frontend setup)
+app.use("/", creditRoutes);
+app.use("/", interviewRoutes);
+app.use("/", authRoutes);
+
+// 5. Connect to MongoDB
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB Connected"))
   .catch((err) => console.log(err));
 
-app.use("/", interviewRoutes);
-
-app.use("/",authRoutes);
-
+// 6. Start Server
 app.listen(5000, () => {
   console.log("Server running on port 5000");
 });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// const express = require("express");
-// const cors = require("cors");
-// const dotenv = require("dotenv");
-
-// const mongoose = require("mongoose");                     // 3
-// const Interview = require("./models/Interview");          // 3
-
-// const { GoogleGenerativeAI } = require("@google/generative-ai");
-
-// dotenv.config();
-
-// mongoose.connect(process.env.MONGO_URI)
-//   .then(() => console.log("MongoDB Connected"))
-//   .catch((err) => console.log(err));
-
-// const app = express();
-
-// app.use(cors());
-// app.use(express.json());
-
-// const genAI = new GoogleGenerativeAI(
-//   process.env.GEMINI_API_KEY
-// );
-
-// const model = genAI.getGenerativeModel({
-//   model: "gemini-2.5-flash",
-// });
-
-// app.post("/generate-questions", async (req, res) => {
-
-//   try {
-
-//     const { role } = req.body;
-
-//     const prompt = `
-//     Generate exactly 5 interview questions for a ${role} role.
-
-//     Rules:
-//     - Only return questions
-//     - No explanations
-//     - No numbering
-//     - No markdown
-//     - No extra text
-//     - One question per line
-
-//     Include:
-//     - HR questions
-//     - DSA questions
-//     - CS fundamentals questions
-//     `;
-
-//     const result = await model.generateContent(prompt);
-
-//     const response = await result.response;
-
-//     const text = response.text();
-
-//     const questions = text
-//       .split("\n")
-//       .filter((q) => q.trim() !== "");
-       
-//     await Interview.create({
-//         role,
-//         questions,
-//         });
-            
-            
-
-//     res.json({
-//       questions,
-//     });
-
-//   } catch (error) {
-
-//     console.log(error);
-
-//     res.status(500).json({
-//       error: "Something went wrong",
-//     });
-//   }
-// });
-
-// app.listen(5000, () => {
-//   console.log("Server running on port 5000");
-// });
-
-
-
-
-
-
-
-// const express = require("express");
-// const cors = require("cors");
-
-// const app = express();
-
-// app.use(cors());
-// app.use(express.json());
-
-// app.post("/generate-questions", (req, res) => {
-
-//   const { role } = req.body;
-
-//   const questions = [
-//     `Tell me about yourself for ${role}`,
-//     `What is React?`,
-//     `Explain DBMS normalization`
-//   ];
-
-//   res.json({
-//     questions
-//   });
-// });
-
-// app.listen(5000, () => {
-//   console.log("Server running on port 5000");
-// });

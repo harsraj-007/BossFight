@@ -11,7 +11,7 @@ const getCredits = async(req,res) => {
     catch(error){
         console.log(error);
 
-        req.status(404).json({
+        req.status(500).json({
             error: "Failed to fetch creits"
         });
 
