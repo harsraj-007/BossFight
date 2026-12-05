@@ -25,3 +25,6 @@ build
 .DS_Store
 
 Thumbs.db
+__pycache__/
+*.pyc
+BossFight_Full_Codebase*.txt
