@@ -1,76 +1,136 @@
+const axios = require("axios");
+const FormData = require("form-data");
 const Interview = require("../models/Interview");
-
 const creditService = require("../services/creditService");
 
+const FASTAPI_URL = process.env.FASTAPI_URL || "http://127.0.0.1:8000";
+const ENGINE_SECRET = process.env.ENGINE_SECRET || "bossfight_internal_secret";
 
-const { GoogleGenerativeAI } = require("@google/generative-ai");
+// Strip rubrics, answer tokens, and internal scores before sending to browser
+function stripSensitiveBlueprint(bp) {
+    if (!bp) return bp;
+    const { gradingRubric, techTokens, metrics, ...safeFields } = bp;
+    return {
+        ...safeFields,
+        keypointCount: gradingRubric?.expectedKeypoints?.length || 0,
+    };
+}
 
-const genAI = new GoogleGenerativeAI(
-    process.env.GEMINI_API_KEY
-);
+function formatChecklistReportAsMarkdown(report) {
+    let md = `## Overall Score: ${report.overallScore}/100 (${report.verdict})\n\n`;
+    md += `### Executive Summary\n${report.executiveSummary}\n\n`;
 
-const model = genAI.getGenerativeModel({
-    // model: "gemini-2.5-flash"
-    // model : "gemini-embedding-1"
-    model : "gemini-3.1-flash-lite"
+    if (report.overallStrengths?.length) {
+        md += `### Strong Areas\n${report.overallStrengths.map(s => `- ${s}`).join("\n")}\n\n`;
+    }
+    if (report.overallWeaknesses?.length) {
+        md += `### Weak Areas & Gaps to Study\n${report.overallWeaknesses.map(w => `- ${w}`).join("\n")}\n\n`;
+    }
 
-}); 
+    md += `### Question-by-Question Rubric Breakdown\n\n`;
+    (report.questionEvaluations || []).forEach((q, idx) => {
+        md += `#### Q${idx + 1}: ${q.question}\n`;
+        md += `- **Rubric Score:** ${q.score}/100 (${q.category} | ${q.difficulty})\n`;
+        if (q.keypointBreakdown?.length) {
+            md += `- **Rubric Keypoint Checklist:**\n`;
+            q.keypointBreakdown.forEach(kp => {
+                const icon = kp.status === "hit" ? "[HIT]" : kp.status === "partial" ? "[PARTIAL]" : "[MISSED]";
+                md += `  - ${icon} **${kp.keypoint}** — *${kp.evidence}*\n`;
+            });
+        }
+        if (q.triggeredTraps?.length) {
+            md += `- **Traps Triggered (-15 pts each):** ${q.triggeredTraps.join("; ")}\n`;
+        }
+        md += `- **Engineering Feedback:** ${q.feedback}\n`;
+        if (q.idealAnswerSummary) {
+            md += `- **Model Answer:** ${q.idealAnswerSummary}\n`;
+        }
+        md += `\n`;
+    });
 
+    return md;
+}
+
+const getBankStats = async (req, res) => {
+    try {
+        const response = await axios.get(`${FASTAPI_URL}/health`, { timeout: 10000 });
+        res.json({
+            approvedCount: response.data.approvedVectorizedQuestions || 0,
+            categoryCounts: response.data.categoryCounts || {},
+        });
+    } catch (error) {
+        console.error("Bank Stats Error:", error.message);
+        res.status(503).json({ error: "Could not load question bank stats" });
+    }
+};
 
 const generateQuestions = async (req, res) => {
     const userId = req.user.userId;
 
-    // 1. Consume credits BEFORE calling Gemini AI
     const creditResult = await creditService.consumeInterviewCredits(userId);
-
     if (!creditResult.success) {
-        return res.status(403).json({
-            error: creditResult.message
-        });
+        return res.status(403).json({ error: creditResult.message });
     }
 
     try {
-        const { role, difficulty, experience, company } = req.body;
+        const {
+            role = "SDE",
+            difficulty = "Medium",
+            experience = "0-1 Years",
+            company = "General",
+            jobDescription = "",
+            resumeText = "",
+            focusCategories = "[]"
+        } = req.body;
 
-        const prompt = `
-            Generate exactly 5 interview questions.
+        const recentInterviews = await Interview.find({ userId })
+            .sort({ createdAt: -1 })
+            .limit(3)
+            .select("questionBlueprints");
 
-            Role:
-            ${role}
+        const excludedIds = recentInterviews
+            .flatMap(iv => (iv.questionBlueprints || []).map(bp => bp.questionId))
+            .filter(id => id && !String(id).startsWith("fallback_"));
 
-            Difficulty:
-            ${difficulty}
+        const form = new FormData();
+        form.append("role", role);
+        form.append("difficulty", difficulty);
+        form.append("experience", experience);
+        form.append("company", company);
+        form.append("jobDescription", jobDescription);
+        form.append("resumeText", resumeText);
+        form.append("numQuestions", "5");
+        form.append("excludedIds", JSON.stringify(excludedIds));
+        form.append(
+            "focusCategories",
+            typeof focusCategories === "string"
+                ? focusCategories
+                : JSON.stringify(focusCategories)
+        );
 
-            Candidate Experience:
-            ${experience}
+        if (req.file) {
+            form.append("resumeFile", req.file.buffer, {
+                filename: req.file.originalname || "resume.pdf",
+                contentType: req.file.mimetype || "application/pdf"
+            });
+        }
 
-            Target Company:
-            ${company}
+        const ragResp = await axios.post(`${FASTAPI_URL}/generate-interview`, form, {
+            headers: {
+                ...form.getHeaders(),
+                "X-Engine-Secret": ENGINE_SECRET
+            },
+            timeout: 45000
+        });
 
-            Rules:
-            - Return exactly 5 questions
-            - No numbering
-            - No explanations
-            - One question per line
+        const questions = ragResp.data.questions || [];
+        const questionBlueprints = ragResp.data.questionBlueprints || [];
 
-            The questions should match the expected interview style of ${company}.
-            Adjust the difficulty according to ${difficulty}.
-            Adjust the seniority according to ${experience}.
+        if (!questions.length || !questionBlueprints.length) {
+            throw new Error("RAG Engine returned empty blueprints");
+        }
 
-            Include a balanced mix of:
-            - HR / Behavioral
-            - DSA
-            - CS Fundamentals
-        `;
-
-        const result = await model.generateContent(prompt);
-        const response = await result.response;
-        const text = response.text();
-
-        const questions = text
-            .split("\n")
-            .filter((q) => q.trim() !== "");
-
+        // Save full blueprints in MongoDB for server-side grading
         const interview = await Interview.create({
             userId,
             role,
@@ -78,251 +138,186 @@ const generateQuestions = async (req, res) => {
             experience,
             company,
             questions,
+            questionBlueprints
         });
 
+        // Return sanitized blueprints to the browser
         res.json({
             questions,
+            questionBlueprints: questionBlueprints.map(stripSensitiveBlueprint),
             interviewId: interview._id,
-            credits: creditResult.credits
+            credits: creditResult.credits,
+            fallbackNotice: ragResp.data.fallbackNotice || null
         });
 
     } catch (error) {
-        console.log(error);
-
-        // 2. Automatically refund credits if Gemini or DB fails
+        console.error("RAG Generation Error:", error.message);
         await creditService.refundCredits(userId);
-
-        res.status(500).json({
-            error: "Something went wrong. Credits have been refunded.",
+        res.status(503).json({
+            error: "AI RAG Engine is offline or unreachable. Your 10 credits have been automatically refunded."
         });
     }
 };
 
-const getHistory = async (req,res) =>{
-    try{
-
-        const interviews = await Interview.find({userId: req.user.userId,})
-            .sort({createdAt: -1});
-
-        res.json(interviews);
-
-    }
-
-    catch(error){
-        console.log(error);
-
-        res.status(500).json({
-            error: "Failed to fetch history",
-        });
-
-    }
-};
-
-const getInterviewById = async (
-
-    req,
-
-    res
-
-) => {
-
+const getHistory = async (req, res) => {
     try {
+        const interviews = await Interview.find({ userId: req.user.userId })
+            .sort({ createdAt: -1 })
+            .lean();
 
-        const interview =
-
-        await Interview.findOne({
-
-            _id: req.params.id,
-
-            userId:
-
-            req.user.userId,
-
+        const sanitized = interviews.map((iv) => {
+            if (iv.evaluationReport) return iv;
+            return {
+                ...iv,
+                questionBlueprints: (iv.questionBlueprints || []).map(stripSensitiveBlueprint),
+            };
         });
+
+        res.json(sanitized);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Failed to fetch history" });
+    }
+};
+
+const getInterviewById = async (req, res) => {
+    try {
+        const interview = await Interview.findOne({
+            _id: req.params.id,
+            userId: req.user.userId,
+        }).lean();
 
         if (!interview) {
+            return res.status(404).json({ error: "Interview not found" });
+        }
 
-            return res.status(404)
-
-            .json({
-
-                error:
-
-                "Interview not found"
-
-            });
-
+        if (!interview.evaluationReport) {
+            interview.questionBlueprints = (interview.questionBlueprints || []).map(
+                stripSensitiveBlueprint
+            );
         }
 
         res.json(interview);
-
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Failed to fetch interview" });
     }
-
-    catch(error){
-
-        console.log(error);
-
-        res.status(500)
-
-        .json({
-
-            error:
-
-            "Failed to fetch interview"
-
-        });
-
-    }
-
 };
-
-
-const evaluateAnswer = async (req, res) => {
-
-  try {
-
-    const { question, answer } = req.body;
-
-    const prompt = `
-You are an interview evaluator.
-
-Question:
-${question}
-
-Candidate Answer:
-${answer}
-
-Provide:
-
-Strengths:
-Weaknesses:
-Suggestions:
-
-Keep response concise.
-`;
-
-    const result =
-      await model.generateContent(prompt);
-
-    const response = await result.response;
-
-    const feedback = response.text();
-
-
-    res.json({
-      feedback,
-    });
-
-  } catch (error) {
-
-    console.log(error);
-
-    res.status(500).json({
-      error: "Evaluation failed",
-    });
-  }
-};
-
 
 const evaluateInterview = async (req, res) => {
-  try {
-    const { role, responses, interviewId } = req.body;
-    const answers = responses.map(item => item.answer);
+    try {
+        const { role, responses = [], interviewId } = req.body;
+        const userId = req.user.userId;
 
-    let prompt = `You are a senior software engineering interviewer.\nRole: ${role}\nEvaluate this complete interview.\n\n`;
-    
-    responses.forEach((item, index) => {
-      prompt += `Question ${index + 1}:\n${item.question}\nAnswer ${index + 1}:\n${item.answer}\n\n`;
-    });
+        const existingInterview = await Interview.findOne({ _id: interviewId, userId });
+        if (!existingInterview) {
+            return res.status(404).json({ error: "Interview not found or unauthorized" });
+        }
 
-    prompt += `Provide:\n1. Overall Score\n2. Strong Areas\n3. Weak Areas\n4. Technical Assessment\n5. Communication Assessment\n6. Suggestions for Improvement`;
+        if (existingInterview.evaluationReport && existingInterview.overallFeedback) {
+            return res.json({
+                overallFeedback: existingInterview.overallFeedback,
+                evaluationReport: existingInterview.evaluationReport,
+                cached: true
+            });
+        }
 
-    // 1. Tell the browser to keep the connection open for a stream
-    res.setHeader("Content-Type", "text/plain");
-    res.setHeader("Transfer-Encoding", "chunked");
+        const storedQuestions = existingInterview.questions || [];
+        const blueprints = existingInterview.questionBlueprints || [];
+        const answers = storedQuestions.map((_, idx) => responses[idx]?.answer || "");
 
-    // 2. USE THE STREAM API
-    const result = await model.generateContentStream(prompt);
-    
-    let fullFeedback = "";
+        // Always grade against server-stored questions and rubrics
+        const qaPairs = storedQuestions.map((qText, idx) => {
+            const matchedBlueprint = blueprints[idx] || {};
+            return {
+                question: qText,
+                answer: answers[idx],
+                category: matchedBlueprint.category || "CS Fundamentals",
+                difficulty: matchedBlueprint.difficulty || existingInterview.difficulty || "Medium",
+                gradingRubric: matchedBlueprint.gradingRubric || null
+            };
+        });
 
-    // 3. Send chunks to the frontend the moment Gemini generates them
-    for await (const chunk of result.stream) {
-      const chunkText = chunk.text();
-      fullFeedback += chunkText;
-      res.write(chunkText); 
+        const gradeResp = await axios.post(`${FASTAPI_URL}/grade-interview`, {
+            role: role || existingInterview.role || "SDE",
+            company: existingInterview.company || "General",
+            experience: existingInterview.experience || "0-1 Years",
+            difficulty: existingInterview.difficulty || "Medium",
+            qaPairs
+        }, {
+            headers: { "X-Engine-Secret": ENGINE_SECRET },
+            timeout: 65000
+        });
+
+        const structuredReport = gradeResp.data;
+        const fullFeedback = formatChecklistReportAsMarkdown(structuredReport);
+
+        await Interview.findOneAndUpdate(
+            { _id: interviewId, userId },
+            {
+                answers,
+                overallFeedback: fullFeedback,
+                evaluationReport: structuredReport
+            },
+            { returnDocument: "after" }
+        );
+
+        res.json({
+            overallFeedback: fullFeedback,
+            evaluationReport: structuredReport
+        });
+
+    } catch (error) {
+        console.error("Evaluation error:", error.message);
+        const detail = error.response?.data?.detail;
+        res.status(error.response?.status || 500).json({
+            error: detail || "Interview evaluation failed. Ensure FastAPI engine is running."
+        });
     }
-    
-    // 4. Close the stream
-    res.end();
-
-    // 5. Update MongoDB in the background
-    await Interview.findByIdAndUpdate(
-      interviewId,
-      { answers, overallFeedback: fullFeedback },
-      { new: true }
-    );
-
-  } catch (error) {
-    console.error("Stream error:", error);
-    if (!res.headersSent) {
-      res.status(500).json({ error: "Interview evaluation failed" });
-    } else {
-      res.end("\n\n[Error: Connection interrupted]");
-    }
-  }
 };
-
 
 const retakeInterview = async (req, res) => {
     const userId = req.user.userId;
     const { originalInterviewId } = req.body;
 
-    // 1. Consume credits just like a normal interview
     const creditResult = await creditService.consumeInterviewCredits(userId);
     if (!creditResult.success) {
         return res.status(403).json({ error: creditResult.message });
     }
 
     try {
-        // 2. Fetch the old interview to get the questions
-        const oldInterview = await Interview.findById(originalInterviewId);
-        if (!oldInterview) throw new Error("Original interview not found");
+        const oldInterview = await Interview.findOne({ _id: originalInterviewId, userId });
+        if (!oldInterview) throw new Error("Original interview not found or unauthorized");
 
-        // 3. Create a NEW interview record with the EXACT SAME questions
         const newInterview = await Interview.create({
             userId,
             role: oldInterview.role,
             difficulty: oldInterview.difficulty,
             experience: oldInterview.experience,
             company: oldInterview.company,
-            questions: oldInterview.questions, // Reusing the database assets!
+            questions: oldInterview.questions,
+            questionBlueprints: oldInterview.questionBlueprints || []
         });
 
-        // 4. Send the new setup back to the frontend
         res.json({
             questions: newInterview.questions,
+            questionBlueprints: (newInterview.questionBlueprints || []).map(stripSensitiveBlueprint),
             interviewId: newInterview._id,
-            credits: creditResult.credits
+            credits: creditResult.credits,
+            role: newInterview.role
         });
     } catch (error) {
         console.error(error);
-        await creditService.refundCredits(userId); // Safety refund
+        await creditService.refundCredits(userId);
         res.status(500).json({ error: "Failed to setup retake" });
     }
 };
 
-
-
 module.exports = {
+    getBankStats,
     generateQuestions,
     getHistory,
     getInterviewById,
-    evaluateAnswer,
     evaluateInterview,
-
     retakeInterview
-
-}
-
-
+};

@@ -1,0 +1,2474 @@
+[
+  {
+    "id": "genai-001",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What are foundation models, and how have they changed AI engineering?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-002",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What is a Large Language Model (LLM), and how does it work?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-003",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Inside ChatGPT: What Happens After You Hit Enter?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-004",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What is the Transformer architecture and how does it work?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-005",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What are the key components of the Transformer architecture?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-006",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Walk me through what happens, step by step, in one forward pass of a decoder-only Transformer.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-007",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What is tokenization in LLMs?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-008",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Explain BPE (Byte Pair Encoding).",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-009",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Explain WordPiece and SentencePiece.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-010",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What is positional encoding, and why is it needed in Transformers?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-011",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What are embeddings?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-012",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Explain the Query(Q), Key(K), and Value(V) in attention.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-013",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What is self-attention, and how does it work in Transformers?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-014",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What is Cross Attention in Transformers?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-015",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Why do we scale the dot product attention by √dₖ in the Transformer architecture?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-016",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What is causal masking?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-017",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What are multi-head attention mechanisms? Why use multiple attention heads?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-018",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What are Feed-Forward Networks in LLMs?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-019",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What is Generative AI?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-020",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What is the context window in LLMs, and why does it matter?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-021",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Why is the context window limited in LLMs?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-022",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What is temperature in the context of LLMs, and how does it affect output?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-023",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Why is the first token slower than the rest in an LLM?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-024",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Explain Top-p (nucleus) sampling and Top-k sampling. How do they differ?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-025",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Compare greedy decoding, beam search, top-k, top-p, and temperature sampling. When does each fail?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-026",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What are logits, and how are they used in text generation?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-027",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What are skip connections (residual connections) in Transformers?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-028",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What is the difference between open-source and closed-source LLMs? When would you choose one over the other?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-029",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What is the difference between encoder-only, decoder-only, and encoder-decoder Transformer architectures?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-030",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What is KV cache, and how does it speed up inference?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-031",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Estimate the KV cache memory needed to serve a large model. How does it constrain batch size and context length?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-032",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "KV Cache Compression",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-033",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What is model distillation, and how is it used with LLMs?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-034",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What is Mixture of Experts (MoE), and how does it work in models like Mixtral?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-035",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What is the difference between dense and sparse models?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-036",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "How does DeepSeek-V4 work?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-037",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What is Flash Attention?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-038",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What is Cross-Entropy Loss?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-039",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What is Grouped-Query Attention (GQA), and how does it differ from Multi-Head Attention (MHA)?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-040",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "How does Sliding Window Attention work?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-041",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "How do Attention Sinks work?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-042",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "How does Rotary Position Embedding (RoPE) work, and why is it preferred over learned positional embeddings?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-043",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Explain Layer Normalization",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-044",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Explain RMSNorm (Root Mean Square Layer Normalization)",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-045",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Why do modern Transformers use Pre-LayerNorm (Pre-Norm) instead of Post-LayerNorm?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-046",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What are scaling laws (Chinchilla), and how do they guide model size vs training data decisions?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-047",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Your LLM keeps ignoring your instructions. How do you make it follow structured output formats?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-048",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Your LLM-powered tool hits the context window limit on long documents. How do you handle it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-049",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Your LLM does not admit when it does not know the answer. How do you make it say \"I don't know\"?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-050",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Your LLM generates responses that are too verbose. How do you control response length?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-051",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Your LLM memorized proprietary training data and leaks it in responses. How do you prevent this?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-052",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Your LLM coding assistant generates outdated code using deprecated libraries. How do you fix it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-053",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Your tokenizer splits important domain terms into meaningless subword pieces. How do you fix it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-054",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Your Transformer's KV cache grows too large during long sequence generation. How do you manage memory?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-055",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Your Transformer runs out of memory on long documents due to quadratic self-attention. How do you scale it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-056",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Your distilled student model fails on the complex reasoning that the teacher model handled. How do you close the gap?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-057",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "After RLHF alignment, your LLM became safer but lost capability on hard tasks. How do you manage the alignment tax?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-058",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Your RLHF-trained LLM is gaming the reward model instead of being genuinely helpful. How do you fix reward hacking?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-059",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Your chatbot loses context after 10 turns in a conversation. How do you maintain a long conversation context?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-060",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Your chatbot fails when users switch topics mid-conversation. How do you handle topic switches?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-061",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Your QA system always generates an answer even when no answer exists in the context. How do you detect unanswerable questions?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-062",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Your summarization system hallucinated facts not in the original article. How do you fix it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-063",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Your text generation repeats phrases in long outputs. How do you fix repetition?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-064",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Transformers work on text, so can they also understand images?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-065",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Small Language Models (SLMs)",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-066",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Large Reasoning Models (LRMs)",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-067",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Jev and System One Models",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-068",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What are Autoregressive Models?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-069",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Explain the difference between autoregressive and masked language modeling.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-070",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Proximal Policy Optimization (PPO)",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-071",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Direct Preference Optimization (DPO)",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-072",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Group Relative Policy Optimization (GRPO)",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-073",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Recursive Language Models (RLMs)",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-074",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "Continual Learning in LLMs",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-075",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "What is Recursive Self-Improvement (RSI)?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-076",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "How do Diffusion Language Models (DLMs) work?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-077",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "How Does LLM Watermarking Work?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-078",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "LLM Fundamentals",
+    "question": "How do RNNs and Transformers differ?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-079",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "What is prompt engineering, and why is it critical for AI applications?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-080",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "Explain zero-shot, one-shot, and few-shot prompting with examples.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-081",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "What is chain-of-thought (CoT) prompting, and when should you use it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-082",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "Explain self-consistency prompting and how it improves reasoning.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-083",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "What is tree-of-thought prompting?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-084",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "What is ReAct (Reasoning + Acting) prompting, and how does it work?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-085",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "What is a system prompt, and how does it influence model behavior?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-086",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "How do you structure prompts for consistent structured output (JSON, XML)?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-087",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "What is prompt injection, and how do you defend against it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-088",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "What is jailbreaking in LLMs, and what are common jailbreak techniques?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-089",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "How do you optimize prompts for cost and latency?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-090",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "What is the difference between prompt engineering and prompt tuning?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-091",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "What is a prompt template, and how do you design one for production use?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-092",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "How do you handle multi-turn conversations with LLMs?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-093",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "What is role prompting, and when is it effective?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-094",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "What is prompt chaining, and how do you design a chain of prompts for complex tasks?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-095",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "How do you evaluate and iterate on prompt quality?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-096",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "What are meta-prompts, and how can they be used to generate prompts?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-097",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "What are the common failure modes in prompting, and how do you debug them?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-098",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "How do you handle edge cases and adversarial inputs in prompt design?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-099",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "What is the \"lost in the middle\" problem in long-context prompting?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-100",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "What are output parsers, and why are they needed for production applications?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-101",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "How do you handle multi-language prompting effectively?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-102",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "Your few-shot prompting gives inconsistent results across similar inputs. How do you stabilize it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-103",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "Your LLM classification system is too sensitive to prompt wording changes. How do you reduce prompt sensitivity?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-104",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "Your chatbot's system prompt containing proprietary business logic is being leaked by users. How do you prevent it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-105",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "Your LLM agent is vulnerable to prompt injection that reveals the system prompt. How do you defend it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-106",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "Your chain-of-thought prompting is not improving LLM accuracy on reasoning tasks. What do you fix?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-107",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "Your AI system works in English but fails for other languages. How do you add multilingual support?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-108",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Prompt Engineering",
+    "question": "Your zero-shot cross-lingual transfer from English fails on other languages. How do you fix it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-109",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "What is Retrieval-Augmented Generation (RAG), and why is it important?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-110",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "Explain the architecture of a basic RAG system.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-111",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "What are the key components of a RAG pipeline?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-112",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "What are chunking strategies, and how do you choose the right chunk size?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-113",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "Compare fixed-size chunking, semantic chunking, and recursive chunking.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-114",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "What are embedding models, and how do they convert text to vectors?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-115",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "How do you choose an embedding model for your RAG system?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-116",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "Explain Agentic RAG.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-117",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "What is hybrid search, and why is it better than pure vector search?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-118",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "What is re-ranking, and how does it improve RAG retrieval quality?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-119",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "What is ColBERT, and how does late interaction retrieval work?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-120",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "Compare reranker architectures: cross-encoder, ColBERT, and LLM-based rerankers.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-121",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "How do you handle multi-document and multi-hop questions in RAG?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-122",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "What is the \"lost in the middle\" problem in RAG systems?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-123",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "How do you evaluate a RAG system? Explain faithfulness, relevance, and context precision/recall.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-124",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "Explain Self-RAG. How does the model decide when to retrieve?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-125",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "What is GraphRAG, and when would you use it over traditional RAG?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-126",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "Vectorless RAG",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-127",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "How do you handle structured data (tables, SQL databases) in a RAG pipeline?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-128",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "What are the common failure modes of RAG systems, and how do you debug them?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-129",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "How do you handle document updates and maintain freshness in a RAG system?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-130",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "How do you optimize RAG for latency in production?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-131",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "What is the role of metadata filtering in RAG systems?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-132",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "Compare RAG vs fine-tuning. When would you use each?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-133",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "Long context windows keep getting cheaper. When should you use retrieval (RAG) vs putting everything in the context window?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-134",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "What is query transformation in RAG (HyDE, query decomposition, step-back prompting)?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-135",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "How do you implement citation and source attribution in RAG?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-136",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "How do you scale a RAG system to millions of documents?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-137",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "What is parent-child chunking, and how does it improve retrieval?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-138",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "Your RAG system is hallucinating despite having the right context. How do you fix it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-139",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "Your RAG chunk overlap causes redundant results. How do you reduce redundancy?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-140",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "Your RAG retrieval is too slow with a large knowledge base. How do you speed it up?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-141",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "Your RAG system returns duplicate results. How do you deduplicate?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-142",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "Your RAG system needs per-user access control on internal documents. How do you implement it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-143",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "Your RAG system fails on domain-specific jargon. How do you fix it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-144",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "Your text-only RAG system now needs to handle images and tables. How do you extend it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-145",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "Your RAG knowledge base gets updated frequently and needs versioning. How do you manage it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-146",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "Your RAG system fails on multi-hop questions that require combining multiple facts. How do you fix it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-147",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "Your enterprise RAG system returns contradictory answers from different source documents. How do you resolve conflicts?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-148",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "Your RAG system returns outdated answers from an evolving knowledge base. How do you keep it current?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-149",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Retrieval-Augmented Generation (RAG)",
+    "question": "Your RAG system struggles with PDF documents containing tables and layouts. How do you fix PDF parsing?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-150",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "What is an AI agent, and how does it differ from a simple LLM call?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-151",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "AI Agent Memory",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-152",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "Harness Engineering in AI",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-153",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "What matters more for an agentic coding tool like Claude Code: the model or the harness?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-154",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "Explain the ReAct (Reasoning + Acting) agent architecture.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-155",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "What is the Plan-and-Execute agent pattern?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-156",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "What is tool use (function calling) in LLMs, and how does it enable agents?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-157",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "What is the difference between structured output and function calling?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-158",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "How do you design and define tools for an AI agent?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-159",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "How does an agent decide when to call a tool versus answering from its own knowledge?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-160",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "What is the difference between single-agent and multi-agent systems?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-161",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "When do multi-agent systems break down, and when is a single agent the better choice?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-162",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "What is Model Context Protocol (MCP), and how does it standardize tool integration?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-163",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "How does MCP differ from traditional function calling?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-164",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "What are AI SubAgents?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-165",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "What are the different types of agent memory (short-term, long-term, episodic)?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-166",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "How do you handle agent failures and implement error recovery?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-167",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "What is an agent loop, and how does it decide when to stop?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-168",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "Context Engineering",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-169",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "How does context compaction work?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-170",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "Loop Engineering",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-171",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "Graph Engineering",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-172",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "How AI Agents Communicate?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-173",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "What are Agent Skills?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-174",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "How do you evaluate and test AI agents?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-175",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "What are the security risks of agentic systems, and how do you mitigate them?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-176",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "Your agent reads untrusted content (emails, web pages, documents) and can call tools. How do you prevent indirect prompt injection and data exfiltration?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-177",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "What is the difference between reactive and proactive agents?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-178",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "How do you manage token consumption and cost in long-running agent workflows?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-179",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "What is the human-in-the-loop pattern for agents, and when is it needed?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-180",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "How do you implement guardrails for AI agents to prevent harmful actions?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-181",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "What is agent reflection, and how does it improve agent performance?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-182",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "What is the difference between code-generating agents and tool-calling agents?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-183",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "How do you handle multi-modal inputs and outputs in agentic systems?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-184",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "How do you implement state management in complex agent workflows?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-185",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "How do you build a customer support agent with escalation logic?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-186",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "What is agent orchestration, and how do you implement it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-187",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "What is Sakana Fugu, and how does it orchestrate a team of AI models?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-188",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "How do you build a code execution agent safely using sandboxed environments?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-189",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "Your AI agent is stuck in an infinite loop. How do you detect and break the cycle?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-190",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "Your AI agent gets conflicting answers from different tools. How does it reconcile them?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-191",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "Your AI agent burns too many tokens per task. How do you reduce token consumption?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-192",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "Your AI agent keeps exceeding its budget per task. How do you enforce budget limits?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-193",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "Your AI agent hallucinates tool capabilities and passes wrong inputs. How do you fix it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-194",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "Your AI agent deleted a production database. How do you prevent irreversible actions?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-195",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "Your AI agent has many tools, but keeps picking the wrong one. How do you improve tool selection?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-196",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "Your AI agent takes too long to complete a task. How do you speed it up?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-197",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "Your long-running agent drifts after hours and confidently works on the wrong thing. How do you diagnose and fix it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-198",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "Your LLM selects the right tool but extracts the wrong parameters. How do you fix parameter extraction?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-199",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "How do Computer-Use Agents work?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-200",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "How does LangChain work?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-201",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "How does LangGraph work?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-202",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI Agents and Agentic Systems",
+    "question": "What is OKF (Open Knowledge Format)?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-203",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "What is fine-tuning, and when should you fine-tune an LLM?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-204",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "Explain the difference between full fine-tuning and parameter-efficient fine-tuning (PEFT).",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-205",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "What is LoRA (Low-Rank Adaptation), and how does it work?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-206",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "What is QLoRA, and how does it enable fine-tuning on consumer hardware?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-207",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "How does fine-tuning work?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-208",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "Explain Prefix Tuning and Prompt Tuning. How are they different from LoRA?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-209",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "What is adapter-based fine-tuning?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-210",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "Explain the difference between pre-training, supervised fine-tuning (SFT), and preference optimization (RLHF/DPO).",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-211",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "What is RLHF (Reinforcement Learning from Human Feedback), and how is it used to align LLMs?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-212",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "What is Deep RL from Human Preferences, the paper that started RLHF?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-213",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "Why did DPO displace PPO-based RLHF at many labs? When is online RL still better?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-214",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "What is instruction tuning, and why is it important for chat models?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-215",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "How do you prepare a dataset for fine-tuning an LLM?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-216",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "What is catastrophic forgetting, and how do you prevent it during fine-tuning?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-217",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "When should you choose fine-tuning over RAG over prompt engineering?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-218",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "How do you evaluate a fine-tuned model's performance?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-219",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "What is synthetic data generation, and how do you use it for fine-tuning?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-220",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "What are the key hyperparameters for fine-tuning (learning rate, epochs, batch size, LoRA rank)?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-221",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "Do the GPU memory math for full fine-tuning a 7B model in bf16 with Adam. Now with LoRA and QLoRA.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-222",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "How do you fine-tune a model for a specific domain (legal, medical, finance)?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-223",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "What is continual pre-training, and when would you use it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-224",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "How do you merge multiple LoRA adapters?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-225",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "What is the difference between SFT (Supervised Fine-Tuning) and alignment training?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-226",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "What is RLAIF (RL from AI Feedback), and how does it differ from RLHF?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-227",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "What is Constitutional AI, and how does it differ from RLHF?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-228",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "What is RLVR (Reinforcement Learning with Verifiable Rewards), and when does it beat a learned reward model?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-229",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "What is knowledge distillation for fine-tuning, and what are the legal considerations?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-230",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "Your fine-tuned LLM produces factually wrong outputs due to training data quality issues. How do you fix it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-231",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "You must choose between LoRA and full fine-tuning for a domain-specific assistant. How do you decide?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-232",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "Your fine-tuned model memorized training data verbatim instead of learning patterns. How do you fix overfitting?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-233",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "Your fine-tuned LLM forgot its general capabilities after domain-specific fine-tuning. How do you fix catastrophic forgetting?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-234",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Fine-Tuning and Model Adaptation",
+    "question": "Your RLHF preference data has low annotator agreement. How do you ensure data quality?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-235",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "What are embeddings in the context of AI engineering?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-236",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "How do embedding models convert text to vectors?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-237",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "What is Contrastive Learning, and how is it used to train embedding models?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-238",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "What is the difference between sparse and dense embeddings?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-239",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "Explain cosine similarity, dot product, and Euclidean distance for vector search.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-240",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "What is a vector database, and how does it differ from a traditional database?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-241",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "How does Approximate Nearest Neighbor (ANN) search work?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-242",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "Compare HNSW, IVF, and flat indexes. How do you pick one, and what does recall@k cost in latency?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-243",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "How does an Embedding Cache work?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-244",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "How do you choose the right embedding model for your use case?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-245",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "What is embedding dimensionality, and how does it affect performance and cost?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-246",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "How do you handle embedding drift when the embedding model is updated?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-247",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "What are multi-modal embeddings, and how are they generated?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-248",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "How do you index and query multi-tenant data in a vector database?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-249",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "What is quantization of embeddings, and how does it reduce storage costs?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-250",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "How do you benchmark and evaluate embedding model quality?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-251",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "What is the role of metadata in vector databases?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-252",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "How do you handle large-scale vector search with billions of vectors?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-253",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "What is hybrid search (combining keyword search with vector search)?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-254",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "How do you fine-tune an embedding model for a specific domain?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-255",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "Your vector database for RAG is consuming too much memory. How do you reduce it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-256",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "Your vector database cannot scale to millions of embeddings. How do you fix the bottleneck?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-257",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "Your new embedding model has different dimensions from the existing vectors in production. How do you handle the mismatch?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-258",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "Your vector search returns irrelevant results despite high similarity scores. How do you fix it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-259",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "You deployed a new embedding model, and search quality crashed overnight. How do you handle embedding drift?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-260",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "Vector Databases and Embeddings",
+    "question": "Your semantic search fails for short queries. How do you improve it?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-261",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design a Real-Time Voice AI Agent",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-262",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design ChatGPT: Training to Serving (End to End)",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-263",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design a RAG System (Chat with Your Documents)",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-264",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design an enterprise RAG assistant over 10M documents with per-user permissions.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-265",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design Memory for a Personal AI Assistant",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-266",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design a Deep Research Agent",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-267",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design a Multi-Agent Customer Support System",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-268",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design an On-Device AI Assistant",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-269",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design a Multimodal Search System (Text, Image, Video)",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-270",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design an LLM Inference Platform (vLLM-as-a-Service)",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-271",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design an LLM Evaluation Platform",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-272",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design a Text-to-Image Generation Service (Midjourney-like)",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-273",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design a Music Generation Service (Suno-like)",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-274",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design a Video Generation Service (Sora-like)",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-275",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design an AI Coding Agent.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-276",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design a code generation and review system.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-277",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design a content moderation system using AI.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-278",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design a real-time AI recommendation system.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-279",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design an AI-powered email assistant.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-280",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design a medical diagnosis assistant using AI.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-281",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design a fraud detection system powered by LLMs.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-282",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design an AI-powered data extraction pipeline from unstructured documents.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-283",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design a Text-to-SQL system over a data warehouse with thousands of tables.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-284",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design a personalized learning assistant.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-285",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design an AI system for automated code migration.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-286",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design an AI-powered legal document review system.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-287",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design a conversational AI system with memory across sessions.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-288",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "How do you design for latency vs quality trade-offs in AI systems?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-289",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "How do you implement caching strategies for LLM applications?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-290",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "How do you design rate limiting and cost management for AI APIs?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-291",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "How do you handle failover and fallback strategies for AI systems?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-292",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "How do you design an AI system for high availability and fault tolerance?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-293",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "How do you design an AI system that gracefully degrades when the model is unavailable?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-294",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "What are the key considerations for multi-region deployment of AI systems?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-295",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design an AI-powered search engine for an e-commerce platform.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-296",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design an AI gateway/proxy for managing LLM access across an organization.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-297",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "How do you design a RAG system that handles conflicting information across sources?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-298",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "How do you approach capacity planning for an AI system?",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-299",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design a multi-tenant AI chatbot platform where each business gets a custom chatbot.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-300",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design an AI meeting summarizer system for thousands of meetings daily.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-301",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design an AI notification system that prioritizes instead of broadcasting.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-302",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design an AI-powered anomaly detection system for cloud infrastructure.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-303",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design an AI-powered document processing pipeline for financial institutions.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-304",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design an AI dynamic pricing engine.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-305",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design an AI resume screening system that handles 100K applications per week.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-306",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design an AI voice assistant architecture.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-307",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design a multi-agent workflow system where agents collaborate on complex tasks.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-308",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design a real-time AI transcription system for concurrent audio streams.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  },
+  {
+    "id": "genai-309",
+    "company": "generic",
+    "role": "Generative AI Engineer",
+    "category": "AI System Design",
+    "question": "Design an AI-powered live streaming content moderation system.",
+    "source": "https://github.com/amitshekhariitbhu/ai-engineering-interview-questions"
+  }
+]

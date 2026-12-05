@@ -1,98 +1,63 @@
 const User = require("../models/User");
-
 const bcrypt = require("bcryptjs");
-
 const jwt = require("jsonwebtoken");
 
-const signup = async (req,res) =>{
+const JWT_SECRET = process.env.JWT_SECRET || "dev_fallback_secret_change_in_env";
 
-    try{
+const signup = async (req, res) => {
+    try {
+        const { name, email, password } = req.body;
 
-        const {name,email,password} = req.body;
-
-        const existingUser = await User.findOne({email});
-
-        if(existingUser){
-            return res.status(400).json({
-                error: "User already exists"
-            });
+        if (!name || !email || !password) {
+            return res.status(400).json({ error: "All fields are required" });
         }
 
-        const hashedPassword = await bcrypt.hash(password,10);
+        const existingUser = await User.findOne({ email });
+        if (existingUser) {
+            return res.status(400).json({ error: "User already exists" });
+        }
 
-        const user = await User.create({
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        await User.create({
             name,
             email,
             password: hashedPassword
-        })
-
-        res.json({
-            message: "User created successfully"
-        })
-
-    }
-
-    catch(error){
-        console.log(error);
-        
-        res.status(500).json({
-            error: "Signup failed",
-        
         });
+
+        res.status(201).json({ message: "User created successfully" });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Signup failed" });
     }
 };
 
-const login = async (req,res) =>{
+const login = async (req, res) => {
+    try {
+        const { email, password } = req.body;
 
-    try{
-        
-        const {email,password} = req.body;
-
-        const user = await User.findOne({email});
-
-        if(!user){
-            return res.status(400).json({
-                error: "Invalid credentials"
-            })
+        const user = await User.findOne({ email });
+        if (!user) {
+            return res.status(401).json({ error: "Invalid credentials" }); // Changed to 401
         }
 
-        const isMatch = await bcrypt.compare(password,user.password);
-
-        if(!isMatch){
-            return res.status(400).json({
-                error: "Invalid credentials"
-            })
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+            return res.status(401).json({ error: "Invalid credentials" }); // Changed to 401
         }
 
         const token = jwt.sign(
-            {
-                userId: user._id
-            },
-
-            "secretkey",
-
-            {
-                expiresIn: "7d",
-            }
+            { userId: user._id },
+            JWT_SECRET,
+            { expiresIn: "7d" }
         );
 
-        res.json({
-            token
-        });
-
-
-    }catch(error){
-    
-        console.log(error);
-
-        res.status(500).json({
-            error: "Login failed",
-        });
-
+        res.json({ token });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Login failed" });
     }
-
 };
-
 
 module.exports = {
     signup,

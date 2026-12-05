@@ -1,6 +1,0 @@
-{
-  "dependencies": {
-    "react-markdown": "^10.1.0",
-    "regenerator-runtime": "^0.14.1"
-  }
-}

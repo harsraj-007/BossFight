@@ -1,161 +1,321 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Timer from "./Timer";
 import QuestionCard from "./QuestionCard";
 import InterviewFeedback from "./InterviewFeedback";
 
 function InterviewSession({
-    questions,
-    currentQuestion,
-    setCurrentQuestion,
-    answers,
-    setAnswers,
-    submitInterview,
-    overallFeedback,
-    loading 
+  questions,
+  questionBlueprints = [],
+  currentQuestion,
+  setCurrentQuestion,
+  answers,
+  setAnswers,
+  submitInterview,
+  overallFeedback,
+  report,
+  fallbackNotice,
+  onPracticeWeakAreas,
+  loading,
 }) {
-    const [hasStarted, setHasStarted] = useState(false);
-    const [isViolatingFullscreen, setIsViolatingFullscreen] = useState(false);
+  const [cameraEnabled, setCameraEnabled] = useState(true);
+  const [cameraError, setCameraError] = useState(false);
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
 
-    useEffect(() => {
-        const handleVisibilityChange = () => {
-            if (document.hidden && hasStarted && !overallFeedback) {
-                alert("🚨 WARNING: Tab switching detected! In a real interview, this would be flagged.");
-            }
-        };
+  const isEvaluated = Boolean(overallFeedback || report);
+  const currentMeta = questionBlueprints[currentQuestion] || {};
+  const sessionDifficulty =
+    currentMeta.difficulty || questionBlueprints[0]?.difficulty || "Medium";
 
-        document.addEventListener("visibilitychange", handleVisibilityChange);
-        return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
-    }, [hasStarted, overallFeedback]);
+  // Dynamic timer duration by difficulty (Easy: 15m, Medium: 20m, Hard: 25m)
+  const durationSeconds =
+    sessionDifficulty === "Easy"
+      ? 15 * 60
+      : sessionDifficulty === "Hard"
+      ? 25 * 60
+      : 20 * 60;
 
-    useEffect(() => {
-        const handleFullscreenChange = () => {
-            if (!document.fullscreenElement && hasStarted && !overallFeedback) {
-                setIsViolatingFullscreen(true); 
-            } else {
-                setIsViolatingFullscreen(false); 
-            }
-        };
-
-        document.addEventListener("fullscreenchange", handleFullscreenChange);
-        return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
-    }, [hasStarted, overallFeedback]);
-
-    useEffect(() => {
-        if (overallFeedback && document.fullscreenElement) {
-            document.exitFullscreen().catch(err => console.log(err));
-        }
-    }, [overallFeedback]);
-
-    const startSecureInterview = () => {
-        setHasStarted(true);
-        const elem = document.documentElement; 
-        if (elem.requestFullscreen) {
-            elem.requestFullscreen().catch(err => console.log("Failed to enter full screen:", err));
-        }
+  // Local client-side webcam self-view (stops automatically after submission)
+  useEffect(() => {
+    const stopStream = () => {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+      }
     };
 
-    const returnToFullscreen = () => {
-        const elem = document.documentElement; 
-        if (elem.requestFullscreen) {
-            elem.requestFullscreen().catch(err => console.log("Failed to enter full screen:", err));
-        }
-    };
-
-    if (questions.length === 0) return null;
-
-    if (!hasStarted && !overallFeedback) {
-        return (
-            <div style={{ textAlign: "center", marginTop: "50px", padding: "40px", border: "2px solid red", borderRadius: "8px" }}>
-                <h2>🔒 Ready to Begin?</h2>
-                <p>This is a proctored environment. Once you start, you must remain in full screen. Tab switching is monitored.</p>
-                <button 
-                    onClick={startSecureInterview} 
-                    style={{ padding: "15px 30px", fontSize: "18px", backgroundColor: "red", color: "white", cursor: "pointer", border: "none", borderRadius: "5px", fontWeight: "bold", marginTop: "20px" }}
-                >
-                    Enter Secure Mode & Start Timer
-                </button>
-            </div>
-        );
+    if (isEvaluated || !cameraEnabled) {
+      stopStream();
+      return;
     }
 
-    return (
+    let isMounted = true;
+    navigator.mediaDevices
+      ?.getUserMedia({
+        video: { width: 320, height: 200, facingMode: "user" },
+        audio: false,
+      })
+      .then((stream) => {
+        if (!isMounted) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        streamRef.current = stream;
+        setCameraError(false);
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      })
+      .catch(() => {
+        if (isMounted) {
+          setCameraError(true);
+          setCameraEnabled(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+      stopStream();
+    };
+  }, [cameraEnabled, isEvaluated]);
+
+  if (questions.length === 0) return null;
+
+  const answeredCount = questions.filter((_, idx) =>
+    Boolean((answers[idx] || "").trim())
+  ).length;
+  const progressPercent = Math.round((answeredCount / questions.length) * 100);
+
+  return (
+    <div className="panel">
+      <div className="arena-header">
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+            flexWrap: "wrap",
+          }}
+        >
+          <span className="arena-badge">
+            {isEvaluated
+              ? "Evaluation Report"
+              : `Question ${currentQuestion + 1} of ${questions.length}`}
+          </span>
+
+          {!isEvaluated && currentMeta.category && (
+            <span
+              className="arena-badge"
+              style={{
+                color: "var(--text-main)",
+                background: "var(--bg-input)",
+              }}
+            >
+              {currentMeta.category} • {currentMeta.difficulty || "Medium"}
+            </span>
+          )}
+        </div>
+
+        {!isEvaluated && (
+          <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+            <button
+              type="button"
+              className="pill-btn"
+              style={{ padding: "6px 12px", fontSize: "11px" }}
+              onClick={() => setCameraEnabled((prev) => !prev)}
+            >
+              {cameraEnabled ? "📷 Self-View: ON" : "📷 Self-View: OFF"}
+            </button>
+            <Timer initialTime={durationSeconds} onTimeUp={submitInterview} />
+          </div>
+        )}
+      </div>
+
+      {!isEvaluated && fallbackNotice && (
+        <div
+          className="admin-card"
+          style={{
+            marginBottom: "20px",
+            padding: "10px 14px",
+            fontSize: "12px",
+            color: "var(--warning)",
+            borderColor: "rgba(245, 158, 11, 0.35)",
+          }}
+        >
+          ℹ️ {fallbackNotice}
+        </div>
+      )}
+
+      {!isEvaluated && (
         <>
-            {/* 1. THE FIX: The timer is now always rendered here, so it never unmounts or resets! */}
-            {!overallFeedback && (
-                <Timer initialTime={20 * 60} onTimeUp={submitInterview} />
+          {/* ROUND PROGRESS BAR */}
+          <div style={{ marginBottom: "20px" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                fontSize: "11px",
+                color: "var(--text-muted)",
+                textTransform: "uppercase",
+                letterSpacing: "0.08em",
+                marginBottom: "6px",
+              }}
+            >
+              <span>Round Completion</span>
+              <span>
+                {answeredCount}/{questions.length} Answered ({progressPercent}%)
+              </span>
+            </div>
+            <div
+              style={{
+                width: "100%",
+                height: "4px",
+                background: "var(--border)",
+                borderRadius: "2px",
+                overflow: "hidden",
+              }}
+            >
+              <div
+                style={{
+                  width: `${progressPercent}%`,
+                  height: "100%",
+                  background: "var(--success)",
+                  transition: "width 0.3s ease",
+                }}
+              />
+            </div>
+          </div>
+
+          {/* QUESTION NAVIGATOR PILLS + SELF-VIEW CAMERA */}
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "flex-start",
+              gap: "20px",
+              marginBottom: "24px",
+              flexWrap: "wrap",
+            }}
+          >
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+              {questions.map((_, idx) => {
+                const isAnswered = Boolean((answers[idx] || "").trim());
+                const isCurrent = idx === currentQuestion;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    className={`pill-btn ${isCurrent ? "active" : ""}`}
+                    style={{
+                      padding: "6px 14px",
+                      borderColor: isAnswered ? "var(--success)" : undefined,
+                    }}
+                    onClick={() => setCurrentQuestion(idx)}
+                  >
+                    Q{idx + 1} {isAnswered ? "✓" : ""}
+                  </button>
+                );
+              })}
+            </div>
+
+            {cameraEnabled && !cameraError && (
+              <div
+                style={{
+                  position: "relative",
+                  width: "180px",
+                  height: "112px",
+                  borderRadius: "8px",
+                  overflow: "hidden",
+                  border: "1px solid var(--border-focus)",
+                  background: "#000",
+                  flexShrink: 0,
+                }}
+              >
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  muted
+                  playsInline
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    transform: "scaleX(-1)",
+                  }}
+                />
+                <span
+                  style={{
+                    position: "absolute",
+                    bottom: "6px",
+                    left: "8px",
+                    fontSize: "10px",
+                    fontWeight: "600",
+                    color: "#fff",
+                    background: "rgba(0, 0, 0, 0.65)",
+                    padding: "2px 6px",
+                    borderRadius: "4px",
+                    letterSpacing: "0.05em",
+                  }}
+                >
+                  SELF-VIEW
+                </span>
+              </div>
             )}
+          </div>
 
-            {/* 2. Conditionally show EITHER the Penalty Box OR the Interview Content */}
-            {isViolatingFullscreen ? (
-                
-                <div style={{ textAlign: "center", marginTop: "50px", padding: "40px", border: "2px solid orange", borderRadius: "8px", backgroundColor: "#fff3cd" }}>
-                    <h2 style={{ color: "#856404", marginBottom: "15px" }}>🚨 Focus Mode Exited</h2>
-                    <p style={{ color: "#856404", marginBottom: "25px" }}>
-                        Your timer is still running in the background, but your progress is currently hidden. <br/>
-                        You must return to full screen to continue, or you may submit your interview early.
-                    </p>
-                    
-                    <div style={{ display: "flex", justifyContent: "center", gap: "20px" }}>
-                        <button 
-                            onClick={returnToFullscreen} 
-                            style={{ padding: "12px 25px", fontSize: "16px", backgroundColor: "#28a745", color: "white", cursor: "pointer", border: "none", borderRadius: "5px", fontWeight: "bold" }}
-                        >
-                            Resume Interview
-                        </button>
+          <QuestionCard
+            question={questions[currentQuestion]}
+            blueprint={currentMeta}
+            index={currentQuestion}
+            answer={answers[currentQuestion] || ""}
+            setAnswer={(text) =>
+              setAnswers((prev) => ({
+                ...prev,
+                [currentQuestion]: text,
+              }))
+            }
+          />
 
-                        <button 
-                            onClick={submitInterview}
-                            disabled={loading}
-                            style={{ padding: "12px 25px", fontSize: "16px", backgroundColor: "#dc3545", color: "white", cursor: loading ? "not-allowed" : "pointer", border: "none", borderRadius: "5px", fontWeight: "bold" }}
-                        >
-                            {loading ? "Submitting..." : "Submit & Exit Early"}
-                        </button>
-                    </div>
-                </div>
+          <div className="action-bar">
+            <button
+              className="btn-secondary"
+              onClick={() =>
+                setCurrentQuestion((prev) => Math.max(0, prev - 1))
+              }
+              disabled={currentQuestion === 0}
+              style={{ opacity: currentQuestion === 0 ? 0.3 : 1 }}
+            >
+              ← Previous
+            </button>
 
+            {currentQuestion < questions.length - 1 ? (
+              <button
+                className="btn-secondary"
+                onClick={() => setCurrentQuestion(currentQuestion + 1)}
+              >
+                Next →
+              </button>
             ) : (
-
-                /* 3. The normal interview questions are hidden when violating fullscreen */
-                <>
-                    {!overallFeedback && (
-                        <QuestionCard
-                            question={questions[currentQuestion]}
-                            index={currentQuestion}
-                            answer={answers[currentQuestion] || ""}
-                            setAnswer={(text) =>
-                                setAnswers(prev => ({
-                                    ...prev,
-                                    [currentQuestion]: text
-                                }))
-                            }
-                        />
-                    )}
-
-                    {!overallFeedback && (
-                        currentQuestion < questions.length - 1 ? (
-                            <button 
-                                onClick={() => setCurrentQuestion(currentQuestion + 1)}
-                                style={{ padding: "10px 20px", marginTop: "20px", cursor: "pointer" }}
-                            >
-                                Next →
-                            </button>
-                        ) : (
-                            <button
-                                onClick={submitInterview}
-                                disabled={loading}
-                                style={{ padding: "10px 20px", marginTop: "20px", cursor: loading ? "not-allowed" : "pointer" }}
-                            >
-                                {loading ? "Generating Evaluation..." : "Finish Interview"}
-                            </button>
-                        )
-                    )}
-                </>
-
+              <button
+                className="btn-primary"
+                style={{ maxWidth: "200px" }}
+                onClick={submitInterview}
+                disabled={loading}
+              >
+                {loading ? "Evaluating..." : "Submit Match"}
+              </button>
             )}
-
-            <InterviewFeedback feedback={overallFeedback} />
+          </div>
         </>
-    );
+      )}
+
+      <InterviewFeedback
+        feedback={overallFeedback}
+        report={report}
+        onPracticeWeakAreas={onPracticeWeakAreas}
+      />
+    </div>
+  );
 }
 
 export default InterviewSession;

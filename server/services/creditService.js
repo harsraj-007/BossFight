@@ -7,7 +7,7 @@ const consumeInterviewCredits = async (userId) => {
     const user = await User.findOneAndUpdate(
         { _id: userId, credits: { $gte: INTERVIEW_COST } },
         { $inc: { credits: -INTERVIEW_COST } },
-        { new: true }
+        { returnDocument: "after" }
     );
 
     if (!user) {
@@ -28,7 +28,7 @@ const refundCredits = async (userId) => {
     const user = await User.findByIdAndUpdate(
         userId,
         { $inc: { credits: INTERVIEW_COST } },
-        { new: true }
+        { returnDocument: "after" }
     );
 
     return user ? user.credits : 0;

@@ -1,55 +1,38 @@
-import { useState,useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
-function Timer({initialTime, onTimeUp}){
+function Timer({ initialTime, onTimeUp }) {
+  const [timeLeft, setTimeLeft] = useState(initialTime);
+  const onTimeUpRef = useRef(onTimeUp);
 
-    const [timeLeft, setTimeLeft] = useState(initialTime);
+  useEffect(() => {
+    onTimeUpRef.current = onTimeUp;
+  }, [onTimeUp]);
 
-    useEffect(() =>{
-        const timer = setInterval( ()=>{
+  useEffect(() => {
+    setTimeLeft(initialTime);
+  }, [initialTime]);
 
-            setTimeLeft((prev) => {
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
 
-                if(prev <= 1){
-                    clearInterval(timer);
-                    onTimeUp();
+  useEffect(() => {
+    if (timeLeft === 0 && initialTime > 0) {
+      onTimeUpRef.current?.();
+    }
+  }, [timeLeft, initialTime]);
 
-                    return 0;
-                }
+  const minutes = Math.floor(timeLeft / 60);
+  const seconds = timeLeft % 60;
 
-                return prev - 1;
-            });
-
-
-        },1000);
-
-        return () => clearInterval(timer);
-    
-    },[]);
-
-    const minutes = Math.floor(timeLeft/60);
-
-    const seconds = timeLeft % 60;
-
-    return (
-
-        <div>
-
-            <h2>
-
-                ⏱
-
-                {String(minutes).padStart(2, "0")}
-
-                :
-
-                {String(seconds).padStart(2, "0")}
-
-            </h2>
-
-        </div>
-
-    );
-
+  return (
+    <div className="timer-hud">
+      {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
+    </div>
+  );
 }
 
 export default Timer;

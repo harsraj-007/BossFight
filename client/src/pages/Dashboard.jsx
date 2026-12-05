@@ -1,9 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import BASE_URL, { authHeaders } from "../services/api";
-import ReactMarkdown from "react-markdown";
-import QuestionCard from "../components/QuestionCard";
-import Timer from "../components/Timer";
+import { api } from "../services/api";
+import { useToast } from "../contexts/ToastContext";
 import InterviewSetup from "../components/InterviewSetup";
 import InterviewSession from "../components/InterviewSession";
 
@@ -12,155 +10,270 @@ function Dashboard() {
   const [difficulty, setDifficulty] = useState("Medium");
   const [experience, setExperience] = useState("0-1 Years");
   const [company, setCompany] = useState("General");
+  const [resumeFile, setResumeFile] = useState(null);
+  const [jobDescription, setJobDescription] = useState("");
   const [questions, setQuestions] = useState([]);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [interviewId, setInterviewId] = useState("");
   const [overallFeedback, setOverallFeedback] = useState("");
+  const [evaluationReport, setEvaluationReport] = useState(null);
+  const [fallbackNotice, setFallbackNotice] = useState(null);
   const [credits, setCredits] = useState(0);
-  
-  // 1. Loading State for double-click protection
-  const [loading, setLoading] = useState(false); 
+  const [loading, setLoading] = useState(false);
+  const [focusCategories, setFocusCategories] = useState([]);
+  const [bankStats, setBankStats] = useState(null);
 
-  // 2. Initialize from local storage to survive page refreshes
-  const [answers, setAnswers] = useState(() => {
-      const savedAnswers = localStorage.getItem("interviewDraft");
-      return savedAnswers ? JSON.parse(savedAnswers) : {};
-  });
+  const [userRole, setUserRole] = useState("user");
+  const [creditRequestPending, setCreditRequestPending] = useState(false);
+  const [questionBlueprints, setQuestionBlueprints] = useState([]);
 
+  const { showToast } = useToast();
   const location = useLocation();
   const navigate = useNavigate();
 
-  useEffect(() => { fetchCredits(); }, []);
+  const [answers, setAnswers] = useState(() => {
+    const savedAnswers = localStorage.getItem("interviewDraft");
+    return savedAnswers ? JSON.parse(savedAnswers) : {};
+  });
 
-  // 3. Auto-save whenever the user types a new character
   useEffect(() => {
-      if (Object.keys(answers).length > 0) {
-          localStorage.setItem("interviewDraft", JSON.stringify(answers));
-      }
+    fetchCredits();
+    api
+      .getBankStats()
+      .then((stats) => setBankStats(stats))
+      .catch(() => {});
+
+    const savedInterviewId = localStorage.getItem("activeInterviewId");
+    if (savedInterviewId && !location.state?.questions) {
+      api
+        .getInterview(savedInterviewId)
+        .then((data) => {
+          if (data && data.questions?.length && !data.evaluationReport) {
+            setQuestions(data.questions);
+            setQuestionBlueprints(data.questionBlueprints || []);
+            setInterviewId(data._id);
+            if (data.role) setRole(data.role);
+            if (data.difficulty) setDifficulty(data.difficulty);
+            if (data.experience) setExperience(data.experience);
+            if (data.company) setCompany(data.company);
+            showToast("Restored active interview session.", "info");
+          } else {
+            localStorage.removeItem("activeInterviewId");
+          }
+        })
+        .catch(() => localStorage.removeItem("activeInterviewId"));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (Object.keys(answers).length > 0) {
+      localStorage.setItem("interviewDraft", JSON.stringify(answers));
+    }
   }, [answers]);
 
-  // 4. Listen for the "Retake Interview" data from the History page
-  useEffect(() => { 
-      if (location.state && location.state.questions) {
-          setQuestions(location.state.questions);
-          setInterviewId(location.state.interviewId);
-          setCredits(location.state.credits);
-      }
+  useEffect(() => {
+    if (location.state && location.state.questions) {
+      setQuestions(location.state.questions);
+      setQuestionBlueprints(location.state.questionBlueprints || []);
+      setInterviewId(location.state.interviewId);
+      setCredits(location.state.credits);
+      if (location.state.role) setRole(location.state.role);
+      setCurrentQuestion(0);
+      setAnswers({});
+      setOverallFeedback("");
+      setEvaluationReport(null);
+      setFallbackNotice(null);
+      localStorage.removeItem("interviewDraft");
+      localStorage.setItem("activeInterviewId", location.state.interviewId);
+    }
   }, [location.state]);
 
+  const resetToLoadout = () => {
+    setQuestions([]);
+    setQuestionBlueprints([]);
+    setInterviewId("");
+    setCurrentQuestion(0);
+    setAnswers({});
+    setOverallFeedback("");
+    setEvaluationReport(null);
+    setFallbackNotice(null);
+    localStorage.removeItem("interviewDraft");
+    localStorage.removeItem("activeInterviewId");
+  };
+
+  const handlePracticeWeakAreas = (recommendedCategories) => {
+    resetToLoadout();
+    setFocusCategories(recommendedCategories || []);
+  };
+
   const generateQuestions = async () => {
-      setLoading(true); 
-      try {
-          // FIXED: Added backticks here
-          const response = await fetch(`${BASE_URL}/generate-questions`, {
-              method: "POST",
-              headers: authHeaders(),
-              body: JSON.stringify({ role, difficulty, experience, company }),
-          });
+    if (!role.trim()) {
+      return showToast("Please enter a target role first.", "error");
+    }
 
-          const data = await response.json();
+    setLoading(true);
+    try {
+      const formData = new FormData();
+      formData.append("role", role);
+      formData.append("difficulty", difficulty);
+      formData.append("experience", experience);
+      formData.append("company", company);
+      formData.append("jobDescription", jobDescription);
+      formData.append("focusCategories", JSON.stringify(focusCategories));
 
-          if (data.questions) {
-              setQuestions(data.questions);
-              setInterviewId(data.interviewId);
-              setCredits(data.credits);
-          } else {
-              alert(data.error || "Something went wrong");
-          }
-      } catch (error) {
-          console.error(error);
-          alert("Failed to generate questions. Please try again.");
-      } finally {
-          setLoading(false); 
+      if (resumeFile) {
+        formData.append("resumeFile", resumeFile);
       }
+
+      const data = await api.generateQuestions(formData);
+
+      setQuestions(data.questions);
+      setQuestionBlueprints(data.questionBlueprints || []);
+      setInterviewId(data.interviewId);
+      setCredits(data.credits);
+      setFallbackNotice(data.fallbackNotice || null);
+      setCurrentQuestion(0);
+      setAnswers({});
+      setOverallFeedback("");
+      setEvaluationReport(null);
+      localStorage.removeItem("interviewDraft");
+      localStorage.setItem("activeInterviewId", data.interviewId);
+      showToast("Arena Initialized.", "success");
+    } catch (error) {
+      console.error(error);
+      showToast(error.message, "error");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const fetchCredits = async () => {
-      try {
-          // FIXED: Added backticks here
-          const response = await fetch(`${BASE_URL}/credits`, { headers: authHeaders() });
-          const data = await response.json();
-          setCredits(data.credits);
-      } catch (error) {
-          console.error("Failed to fetch credits", error);
-      }
+    try {
+      const data = await api.getCredits();
+      setCredits(data.credits);
+      if (data.role) setUserRole(data.role);
+      setCreditRequestPending(Boolean(data.creditRequestPending));
+    } catch (error) {
+      console.error("Failed to fetch credits", error);
+    }
+  };
+
+  const requestCredits = async () => {
+    try {
+      await api.requestCredits();
+      setCreditRequestPending(true);
+      showToast("Credit request sent to Admin Command Center.", "success");
+    } catch (err) {
+      showToast(err.message, "error");
+    }
   };
 
   const submitInterview = async () => {
-      setLoading(true); 
-      setOverallFeedback(""); 
+    if (loading) return;
+    setLoading(true);
+    setOverallFeedback("");
+    setEvaluationReport(null);
 
-      const responses = questions.map((question, index) => ({
-          question,
-          answer: answers[index] || "No answer provided.",
-      }));
+    const responses = questions.map((question, index) => ({
+      question,
+      answer: answers[index] || "",
+    }));
 
-      try {
-          // Clear the draft once submitted
-          localStorage.removeItem("interviewDraft"); 
+    try {
+      const data = await api.evaluateInterview({
+        role,
+        responses,
+        interviewId,
+      });
 
-          // FIXED: Added backticks here
-          const response = await fetch(`${BASE_URL}/evaluate-interview`, {
-              method: "POST",
-              headers: authHeaders(),
-              body: JSON.stringify({ role, responses, interviewId }),
-          });
+      // Only clear saved draft AFTER grading succeeds
+      localStorage.removeItem("interviewDraft");
+      localStorage.removeItem("activeInterviewId");
 
-          if (!response.ok) throw new Error("Evaluation failed");
-
-          // The Stream Reader Magic
-          const reader = response.body.getReader();
-          const decoder = new TextDecoder("utf-8");
-          let done = false;
-
-          while (!done) {
-              const { value, done: readerDone } = await reader.read();
-              done = readerDone;
-              
-              if (value) {
-                  // Decode the chunk and append it to your state to create the "typing" effect
-                  const chunk = decoder.decode(value, { stream: true });
-                  setOverallFeedback((prev) => prev + chunk);
-              }
-          }
-      } catch (error) {
-          console.error(error);
-          alert("Failed to submit interview.");
-      } finally {
-          setLoading(false); 
-      }
+      setOverallFeedback(data.overallFeedback || "");
+      setEvaluationReport(data.evaluationReport || null);
+      showToast("Evaluation complete.", "success");
+    } catch (error) {
+      showToast(error.message, "error");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div>
-      <InterviewSetup
-          credits={credits}
-          role={role} setRole={setRole}
-          difficulty={difficulty} setDifficulty={setDifficulty}
-          experience={experience} setExperience={setExperience}
-          company={company} setCompany={setCompany}
-          generateQuestions={generateQuestions}
-          loading={loading}  
-      />
+    <div className="app-shell">
+      <header className="top-nav">
+        <div className="brand" onClick={resetToLoadout}>
+          <span>⚔️ BossFight</span>
+          <span className="brand-tag">AI Arena</span>
+        </div>
 
-      <InterviewSession
-          questions={questions}
-          currentQuestion={currentQuestion} setCurrentQuestion={setCurrentQuestion}
-          answers={answers} setAnswers={setAnswers}
-          submitInterview={submitInterview}
-          overallFeedback={overallFeedback}
-          loading={loading} 
-      />
-      
-      <div style={{ marginTop: "30px", display: "flex", gap: "10px" }}>
-          <button onClick={() => navigate("/history")}>View History</button>  
-          <button 
-            style={{ backgroundColor: "#dc3545", color: "white", border: "none", padding: "10px 15px", borderRadius: "5px", cursor: "pointer" }}
-            onClick={() => { localStorage.removeItem("token"); navigate("/login"); }}
+        <nav className="nav-actions">
+          <span className="credit-badge">⚡ {credits} Credits</span>
+          {questions.length > 0 && (
+            <button className="nav-btn" onClick={resetToLoadout}>
+              New Match
+            </button>
+          )}
+          <button className="nav-btn" onClick={() => navigate("/history")}>
+            History
+          </button>
+          {userRole === "admin" && (
+            <button className="nav-btn" onClick={() => navigate("/admin")}>
+              Admin
+            </button>
+          )}
+          <button
+            className="nav-btn nav-btn-danger"
+            onClick={() => {
+              localStorage.removeItem("token");
+              navigate("/login");
+            }}
           >
             Logout
-          </button>    
-      </div>
+          </button>
+        </nav>
+      </header>
+
+      {questions.length === 0 ? (
+        <InterviewSetup
+          credits={credits}
+          role={role}
+          setRole={setRole}
+          difficulty={difficulty}
+          setDifficulty={setDifficulty}
+          experience={experience}
+          setExperience={setExperience}
+          company={company}
+          setCompany={setCompany}
+          resumeFile={resumeFile}
+          setResumeFile={setResumeFile}
+          jobDescription={jobDescription}
+          setJobDescription={setJobDescription}
+          generateQuestions={generateQuestions}
+          loading={loading}
+          focusCategories={focusCategories}
+          setFocusCategories={setFocusCategories}
+          creditRequestPending={creditRequestPending}
+          requestCredits={requestCredits}
+          bankStats={bankStats}
+        />
+      ) : (
+        <InterviewSession
+          questions={questions}
+          questionBlueprints={questionBlueprints}
+          currentQuestion={currentQuestion}
+          setCurrentQuestion={setCurrentQuestion}
+          answers={answers}
+          setAnswers={setAnswers}
+          submitInterview={submitInterview}
+          overallFeedback={overallFeedback}
+          report={evaluationReport}
+          fallbackNotice={fallbackNotice}
+          onPracticeWeakAreas={handlePracticeWeakAreas}
+          loading={loading}
+        />
+      )}
     </div>
   );
 }

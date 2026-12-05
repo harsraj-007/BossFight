@@ -1,47 +1,27 @@
 const jwt = require("jsonwebtoken");
 
-const authMiddleware = (req,res,next) =>{
+const JWT_SECRET = process.env.JWT_SECRET || "dev_fallback_secret_change_in_env";
 
-    try{
-
+const authMiddleware = (req, res, next) => {
+    try {
         const authHeader = req.headers.authorization;
 
-        if(!authHeader){
-            return res.status(401).json({
-                error: "No token provided",
-            })
+        if (!authHeader || !authHeader.startsWith("Bearer ")) {
+            return res.status(401).json({ error: "No token provided" });
         }
 
-        const token = authHeader.split(" ")[1]; // ["Bearer", "eyJhbGciOi..."] so ["eyJHbG"]
+        const token = authHeader.split(" ")[1];
 
-        // const token = authHeader.split("")[1];  => ['B','e','a','r'] so ['e']
-
-
-
-        if(!token){
-            return res.status(401).json({
-                error: "No token provided",
-            })
+        if (!token) {
+            return res.status(401).json({ error: "No token provided" });
         }
 
-        const decoded = jwt.verify( token, "secretkey");
-
+        const decoded = jwt.verify(token, JWT_SECRET);
         req.user = decoded;
-        
-        // req.user = decoded();
-
         next();
-
-
-    }catch(error){
-        res.status(401).json({
-            error: "Invalid token",
-        });
+    } catch (error) {
+        res.status(401).json({ error: "Invalid or expired token" });
     }
-    
 };
 
-
 module.exports = authMiddleware;
-
-

@@ -1,81 +1,89 @@
 import { useState } from "react";
-import BASE_URL from "../services/api";
+import { useNavigate, Link } from "react-router-dom";
+import { api } from "../services/api";
+import { useToast } from "../contexts/ToastContext";
 
 function Signup() {
-
   const [name, setName] = useState("");
-
   const [email, setEmail] = useState("");
-
-  const [password, setPassword] =
-    useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+  const { showToast } = useToast();
 
   const handleSignup = async () => {
+    if (!name || !email || !password) {
+      return showToast("Please fill in all operative details.", "error");
+    }
 
-    const response = await fetch(
-      `${BASE_URL}/signup`,
-
-      {
-        method: "POST",
-
-        headers: {
-          "Content-Type":
-            "application/json",
-        },
-
-        body: JSON.stringify({
-          name,
-          email,
-          password,
-        }),
-      }
-    );
-
-    const data = await response.json();
-
-    console.log(data);
+    setLoading(true);
+    try {
+      await api.signup({ name, email, password });
+      showToast("Clearance granted. Please initialize login.", "success");
+      navigate("/login");
+    } catch (error) {
+      showToast(error.message, "error");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
+    <div className="app-shell auth-wrapper">
+      <div className="panel auth-card">
+        <div
+          className="panel-header"
+          style={{ textAlign: "center", borderBottom: "none" }}
+        >
+          <h2
+            className="panel-title"
+            style={{ fontSize: "16px", color: "var(--text-main)" }}
+          >
+            ⚔️ BossFight Registration
+          </h2>
+        </div>
 
-    <div>
+        <div className="field-group">
+          <label className="field-label">Operative Designation (Name)</label>
+          <input
+            className="input"
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. John Doe"
+          />
+        </div>
 
-      <h1>Signup</h1>
+        <div className="field-group">
+          <label className="field-label">Operative Email</label>
+          <input
+            className="input"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="john@example.com"
+          />
+        </div>
 
-      <input
-        type="text"
-        placeholder="Name"
-        onChange={(e) =>
-          setName(e.target.value)
-        }
-      />
+        <div className="field-group">
+          <label className="field-label">Passcode</label>
+          <input
+            className="input"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••••"
+          />
+        </div>
 
-      <br />
+        <button className="btn-primary" onClick={handleSignup} disabled={loading}>
+          {loading ? "Registering..." : "Request Clearance"}
+        </button>
 
-      <input
-        type="email"
-        placeholder="Email"
-        onChange={(e) =>
-          setEmail(e.target.value)
-        }
-      />
-
-      <br />
-
-      <input
-        type="password"
-        placeholder="Password"
-        onChange={(e) =>
-          setPassword(e.target.value)
-        }
-      />
-
-      <br />
-
-      <button onClick={handleSignup}>
-        Signup
-      </button>
-
+        <div className="auth-footer">
+          Already authorized? <Link to="/login">Initialize Login</Link>
+        </div>
+      </div>
     </div>
   );
 }

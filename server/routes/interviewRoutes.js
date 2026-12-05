@@ -1,29 +1,32 @@
 const express = require("express");
+const multer = require("multer");
 const authMiddleware = require("../middleware/authMiddleware");
 
-// 1. Consolidated all controller imports into one clean line
-const { 
-    generateQuestions, 
-    getHistory, 
+const {
+    getBankStats,
+    generateQuestions,
+    getHistory,
     getInterviewById,
-    evaluateAnswer, 
     evaluateInterview,
     retakeInterview
 } = require("../controllers/interviewController");
 
 const router = express.Router();
 
+// Store uploaded Resume PDF in RAM buffer (max 5MB) to forward directly to FastAPI
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 5 * 1024 * 1024 }
+});
+
 // --- POST ROUTES ---
 router.post("/retake-interview", authMiddleware, retakeInterview);
-router.post("/generate-questions", authMiddleware, generateQuestions);
-router.post("/evaluate-answer", authMiddleware, evaluateAnswer);
+router.post("/generate-questions", authMiddleware, upload.single("resumeFile"), generateQuestions);
 router.post("/evaluate-interview", authMiddleware, evaluateInterview);
 
 // --- GET ROUTES ---
-// 2. Route to get all past interviews (for the History page)
+router.get("/bank-stats", authMiddleware, getBankStats);
 router.get("/history", authMiddleware, getHistory);
-
-// 3. NEW: Dedicated route to fetch a single specific interview using a URL parameter (:id)
 router.get("/interview/:id", authMiddleware, getInterviewById);
 
 module.exports = router;
