@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../services/api";
 import { useToast } from "../contexts/ToastContext";
@@ -17,33 +17,53 @@ function AdminDashboard() {
   const navigate = useNavigate();
   const { showToast } = useToast();
 
-  const fetchAdminData = async () => {
+  const applySnapshot = useCallback((usersData, queueData) => {
+    setUsers(usersData.users || []);
+    setPendingQuestions(queueData.pendingQuestions || []);
+    setKnowledgeGaps(queueData.knowledgeGaps || []);
+    setApprovedCount(queueData.approvedCount || 0);
+  }, []);
+
+  const handleAdminError = useCallback(
+    (err) => {
+      if (err.status === 403 || err.message.includes("Forbidden")) {
+        showToast("Admin clearance required.", "error");
+        navigate("/dashboard");
+      } else {
+        showToast("Failed to load Admin data.", "error");
+      }
+    },
+    [navigate, showToast]
+  );
+
+  const fetchAdminData = useCallback(async () => {
     setLoading(true);
     try {
       const [usersData, queueData] = await Promise.all([
         api.adminGetUsers(),
         api.adminGetQueue(),
       ]);
-
-      setUsers(usersData.users || []);
-      setPendingQuestions(queueData.pendingQuestions || []);
-      setKnowledgeGaps(queueData.knowledgeGaps || []);
-      setApprovedCount(queueData.approvedCount || 0);
+      applySnapshot(usersData, queueData);
     } catch (err) {
-      if (err.message.includes("403") || err.message.includes("Forbidden")) {
-        showToast("Admin clearance required.", "error");
-        navigate("/dashboard");
-      } else {
-        showToast("Failed to load Admin data.", "error");
-      }
+      handleAdminError(err);
     } finally {
       setLoading(false);
     }
-  };
+  }, [applySnapshot, handleAdminError]);
 
   useEffect(() => {
-    fetchAdminData();
-  }, []);
+    let active = true;
+    Promise.all([api.adminGetUsers(), api.adminGetQueue()])
+      .then(([usersData, queueData]) => {
+        if (active) applySnapshot(usersData, queueData);
+      })
+      .catch((err) => {
+        if (active) handleAdminError(err);
+      });
+    return () => {
+      active = false;
+    };
+  }, [applySnapshot, handleAdminError]);
 
   const handleGrantCredits = async (targetUserId, amount) => {
     try {
@@ -160,138 +180,143 @@ function AdminDashboard() {
     <div className="app-shell">
       <header className="top-nav">
         <div className="brand" onClick={() => navigate("/dashboard")}>
-          <span>⚔️ BossFight</span>
-          <span className="brand-tag">Command Center</span>
+          <span className="brand-emblem">⚔️</span>
+          <div className="brand-text">
+            <span className="brand-name">BOSSFIGHT</span>
+            <span className="brand-tag">Command Center</span>
+          </div>
         </div>
         <nav className="nav-actions">
           <button className="nav-btn" onClick={() => navigate("/dashboard")}>
-            Return to Arena
+            ← Return to Arena
           </button>
         </nav>
       </header>
 
-      <div className="panel" style={{ marginBottom: "32px" }}>
-        <div
-          className="panel-header"
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
-        >
+      <div className="panel" style={{ marginBottom: "24px" }}>
+        <div className="panel-header">
           <h2 className="panel-title">
-            User & Credit Management{" "}
+            Player Roster & Credits{" "}
             {pendingCreditRequests > 0 && (
               <span style={{ color: "var(--warning)", marginLeft: "8px" }}>
-                • ⚡ {pendingCreditRequests} Credit Request(s) Pending
+                • ⚡ {pendingCreditRequests} Request(s)
               </span>
             )}
           </h2>
+          <span className="panel-subtitle">{users.length} PLAYERS</span>
         </div>
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>User</th>
-              <th>Role</th>
-              <th>Credits</th>
-              <th>Status</th>
-              <th>Grant Credits</th>
-            </tr>
-          </thead>
-          <tbody>
-            {users.map((u) => (
-              <tr key={u._id}>
-                <td>{u.name ? `${u.name} (${u.email})` : u.email || u._id}</td>
-                <td
-                  style={{
-                    color:
-                      u.role === "admin"
-                        ? "var(--warning)"
-                        : "var(--text-muted)",
-                  }}
-                >
-                  {u.role.toUpperCase()}
-                </td>
-                <td style={{ color: "var(--success)", fontWeight: "600" }}>
-                  {u.credits}
-                </td>
-                <td>
-                  {u.creditRequestPending ? (
-                    <span
-                      style={{
-                        color: "var(--warning)",
-                        fontSize: "12px",
-                        fontWeight: "600",
-                      }}
-                    >
-                      ⚡ Requested Top-Up
-                    </span>
-                  ) : (
-                    <span
-                      style={{ color: "var(--text-subtle)", fontSize: "12px" }}
-                    >
-                      Active
-                    </span>
-                  )}
-                </td>
-                <td>
-                  <div style={{ display: "flex", gap: "8px" }}>
-                    <button
-                      className={`pill-btn ${
-                        u.creditRequestPending ? "active" : ""
-                      }`}
-                      onClick={() => handleGrantCredits(u._id, 30)}
-                    >
-                      +30
-                    </button>
-                    <button
-                      className="pill-btn"
-                      onClick={() => handleGrantCredits(u._id, 50)}
-                    >
-                      +50
-                    </button>
-                    <input
-                      className="input"
-                      type="number"
-                      placeholder="Custom"
-                      style={{ width: "80px", padding: "8px" }}
-                      value={customAmounts[u._id] || ""}
-                      onChange={(e) =>
-                        setCustomAmounts({
-                          ...customAmounts,
-                          [u._id]: e.target.value,
-                        })
-                      }
-                    />
-                    <button
-                      className="pill-btn"
-                      onClick={() =>
-                        handleGrantCredits(u._id, customAmounts[u._id] || 0)
-                      }
-                    >
-                      Apply
-                    </button>
-                  </div>
-                </td>
+
+        <div className="admin-table-wrap">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Player</th>
+                <th>Role</th>
+                <th>Credits</th>
+                <th>Status</th>
+                <th>Grant Credits</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {users.map((u) => (
+                <tr key={u._id}>
+                  <td>{u.name ? `${u.name} (${u.email})` : u.email || u._id}</td>
+                  <td
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      color:
+                        u.role === "admin"
+                          ? "var(--gold-bright)"
+                          : "var(--text-muted)",
+                    }}
+                  >
+                    {u.role.toUpperCase()}
+                  </td>
+                  <td
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      color: "var(--success)",
+                      fontWeight: "700",
+                    }}
+                  >
+                    {u.credits}
+                  </td>
+                  <td>
+                    {u.creditRequestPending ? (
+                      <span
+                        style={{
+                          fontFamily: "var(--font-mono)",
+                          color: "var(--gold-bright)",
+                          fontSize: "11px",
+                          fontWeight: "600",
+                        }}
+                      >
+                        ⚡ TOP-UP REQUESTED
+                      </span>
+                    ) : (
+                      <span
+                        style={{
+                          fontFamily: "var(--font-mono)",
+                          color: "var(--text-subtle)",
+                          fontSize: "11px",
+                        }}
+                      >
+                        ACTIVE
+                      </span>
+                    )}
+                  </td>
+                  <td>
+                    <div style={{ display: "flex", gap: "8px" }}>
+                      <button
+                        className={`pill-btn ${
+                          u.creditRequestPending ? "active" : ""
+                        }`}
+                        onClick={() => handleGrantCredits(u._id, 30)}
+                      >
+                        +30
+                      </button>
+                      <button
+                        className="pill-btn"
+                        onClick={() => handleGrantCredits(u._id, 50)}
+                      >
+                        +50
+                      </button>
+                      <input
+                        className="input"
+                        type="number"
+                        placeholder="Custom"
+                        style={{ width: "86px", padding: "7px 10px" }}
+                        value={customAmounts[u._id] || ""}
+                        onChange={(e) =>
+                          setCustomAmounts({
+                            ...customAmounts,
+                            [u._id]: e.target.value,
+                          })
+                        }
+                      />
+                      <button
+                        className="pill-btn"
+                        onClick={() =>
+                          handleGrantCredits(u._id, customAmounts[u._id] || 0)
+                        }
+                      >
+                        Apply
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div className="split-grid">
         {/* STAGING QUEUE WITH RUBRIC & VERIFIED QUOTE INSPECTION */}
         <div className="panel">
-          <div
-            className="panel-header"
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
+          <div className="panel-header">
             <h2 className="panel-title">
-              Staging Queue ({pendingQuestions.length} Pending Review)
+              Staging Queue ({pendingQuestions.length})
             </h2>
             {pendingQuestions.length > 0 && (
               <button
@@ -305,12 +330,13 @@ function AdminDashboard() {
           </div>
           <p
             style={{
-              fontSize: "13px",
+              fontFamily: "var(--font-mono)",
+              fontSize: "12px",
               color: "var(--text-muted)",
-              marginBottom: "24px",
+              marginBottom: "20px",
             }}
           >
-            Live Vectorized RAG Index:{" "}
+            Live RAG Index:{" "}
             <strong style={{ color: "var(--text-main)" }}>
               {approvedCount} Approved Blueprints
             </strong>
@@ -328,6 +354,7 @@ function AdminDashboard() {
                 <div key={q._id} className="admin-card">
                   <div
                     style={{
+                      fontFamily: "var(--font-mono)",
                       fontSize: "11px",
                       color: "var(--text-muted)",
                       textTransform: "uppercase",
@@ -336,7 +363,7 @@ function AdminDashboard() {
                     }}
                   >
                     {q.company} • {q.category} • {q.difficulty} •{" "}
-                    <span style={{ color: "var(--warning)" }}>
+                    <span style={{ color: "var(--gold-bright)" }}>
                       {q.sourcePlatform}
                     </span>
                   </div>
@@ -345,7 +372,7 @@ function AdminDashboard() {
                       margin: "0 0 12px 0",
                       fontSize: "14px",
                       fontWeight: "600",
-                      lineHeight: "1.4",
+                      lineHeight: "1.45",
                     }}
                   >
                     {q.question}
@@ -353,6 +380,7 @@ function AdminDashboard() {
                   {q.techTokens?.length > 0 && (
                     <div
                       style={{
+                        fontFamily: "var(--font-mono)",
                         fontSize: "11px",
                         color: "var(--text-muted)",
                         marginBottom: "12px",
@@ -435,7 +463,7 @@ function AdminDashboard() {
                       )}
                     </div>
                   </details>
-                  <div style={{ display: "flex", gap: "12px" }}>
+                  <div style={{ display: "flex", gap: "10px" }}>
                     <button
                       className="pill-btn active"
                       onClick={() => handleApproveSingle(q._id)}
@@ -460,7 +488,7 @@ function AdminDashboard() {
         <div className="panel">
           <div className="panel-header">
             <h2 className="panel-title">
-              Source-Grounded URL Importer & Gaps ({knowledgeGaps.length})
+              URL Importer & Gaps ({knowledgeGaps.length})
             </h2>
           </div>
 
@@ -496,7 +524,7 @@ function AdminDashboard() {
             </label>
             <textarea
               className="textarea"
-              style={{ minHeight: "80px" }}
+              style={{ minHeight: "88px" }}
               placeholder="Paste documentation snippet or interview experience notes..."
               value={sourceTextInput}
               onChange={(e) => setSourceTextInput(e.target.value)}
@@ -505,27 +533,18 @@ function AdminDashboard() {
 
           <button
             className="btn-primary"
-            style={{ marginBottom: "28px" }}
+            style={{ marginBottom: "24px" }}
             disabled={
               loading || (!sourceUrlInput.trim() && !sourceTextInput.trim())
             }
             onClick={handleIngestSource}
           >
             {loading
-              ? "Extracting & Verifying Quotes..."
-              : "📥 Extract & Stage Blueprints from Source"}
+              ? "Extracting & Verifying..."
+              : "📥 Extract & Stage Blueprints"}
           </button>
 
-          <div
-            style={{
-              fontSize: "11px",
-              fontWeight: "600",
-              textTransform: "uppercase",
-              letterSpacing: "0.1em",
-              color: "var(--text-muted)",
-              marginBottom: "12px",
-            }}
-          >
+          <div className="field-label" style={{ marginBottom: "12px" }}>
             Logged Uncovered Resume / JD Skills ({knowledgeGaps.length})
           </div>
 
@@ -542,12 +561,14 @@ function AdminDashboard() {
                     justifyContent: "space-between",
                     alignItems: "center",
                     marginBottom: "8px",
+                    gap: "8px",
                   }}
                 >
                   <span
                     style={{
+                      fontFamily: "var(--font-mono)",
                       fontSize: "11px",
-                      color: "var(--warning)",
+                      color: "var(--gold-bright)",
                       textTransform: "uppercase",
                       letterSpacing: "0.05em",
                     }}
@@ -562,7 +583,7 @@ function AdminDashboard() {
                       setCustomGapInput((g.missingSkills || []).join(", "))
                     }
                   >
-                    ↑ Load Skills Above
+                    ↑ Load Skills
                   </button>
                 </div>
                 <div style={{ fontSize: "13px", color: "var(--text-muted)" }}>

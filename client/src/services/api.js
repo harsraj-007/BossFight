@@ -2,13 +2,7 @@ const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 export const getToken = () => localStorage.getItem("token");
 
-const getHeaders = (isMultipart = false) => {
-  const headers = { Authorization: `Bearer ${getToken()}` };
-  if (!isMultipart) {
-    headers["Content-Type"] = "application/json";
-  }
-  return headers;
-};
+const PUBLIC_PATHS = ["/login", "/signup", "/guide", "/verify-email", "/reset-password"];
 
 const handleResponse = async (res) => {
   let data = {};
@@ -19,117 +13,104 @@ const handleResponse = async (res) => {
   }
 
   if (!res.ok) {
-    if (res.status === 401 && getToken()) {
+    if (
+      res.status === 401 &&
+      getToken() &&
+      !PUBLIC_PATHS.includes(window.location.pathname)
+    ) {
       localStorage.removeItem("token");
       window.location.href = "/login";
     }
-    throw new Error(data.error || `HTTP Error ${res.status}`);
+    const err = new Error(data.error || `HTTP Error ${res.status}`);
+    err.status = res.status;
+    err.data = data;
+    throw err;
   }
   return data;
 };
 
+const request = (
+  path,
+  { method = "GET", body, auth = true, isMultipart = false, headers: extraHeaders = {} } = {}
+) => {
+  const headers = { ...extraHeaders };
+  if (auth) {
+    const token = getToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
+  }
+  if (!isMultipart && body !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  return fetch(`${BASE_URL}${path}`, {
+    method,
+    headers,
+    body: isMultipart ? body : body !== undefined ? JSON.stringify(body) : undefined,
+  }).then(handleResponse);
+};
+
 export const api = {
   // Auth
-  login: (creds) =>
-    fetch(`${BASE_URL}/login`, {
+  login: (creds) => request("/login", { method: "POST", body: creds, auth: false }),
+  signup: (data) => request("/signup", { method: "POST", body: data, auth: false }),
+  verifyEmail: (token) => request("/verify-email", { method: "POST", body: { token }, auth: false }),
+  resendVerification: (email) =>
+    request("/resend-verification", { method: "POST", body: { email }, auth: false }),
+  forgotPassword: (email) =>
+    request("/forgot-password", { method: "POST", body: { email }, auth: false }),
+  resetPassword: (payload) =>
+    request("/reset-password", { method: "POST", body: payload, auth: false }),
+
+  // Profile & Credits
+  getProfile: () => request("/profile"),
+  updateProfile: (payload) => request("/profile", { method: "PATCH", body: payload }),
+  changePassword: (payload) =>
+    request("/profile/change-password", { method: "POST", body: payload }),
+  getCredits: () => request("/credits"),
+  requestCredits: () => request("/request-credits", { method: "POST" }),
+
+  // Payments (Idempotent Checkout)
+  getCreditPacks: () => request("/payments/packs"),
+  createPaymentOrder: (packId, idempotencyKey) =>
+    request("/payments/create-order", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(creds),
-    }).then(handleResponse),
+      body: { packId },
+      headers: { "Idempotency-Key": idempotencyKey },
+    }),
+  verifyPayment: (payload) =>
+    request("/payments/verify", { method: "POST", body: payload }),
 
-  signup: (data) =>
-    fetch(`${BASE_URL}/signup`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-    }).then(handleResponse),
-
-  // User & Credits
-  getCredits: () =>
-    fetch(`${BASE_URL}/credits`, { headers: getHeaders() }).then(handleResponse),
-
-  requestCredits: () =>
-    fetch(`${BASE_URL}/request-credits`, {
-      method: "POST",
-      headers: getHeaders(),
-    }).then(handleResponse),
-
-  // Question Bank Stats
-  getBankStats: () =>
-    fetch(`${BASE_URL}/bank-stats`, { headers: getHeaders() }).then(handleResponse),
-
-  // Arena Interactions
-  getHistory: () =>
-    fetch(`${BASE_URL}/history`, { headers: getHeaders() }).then(handleResponse),
-
-  getInterview: (id) =>
-    fetch(`${BASE_URL}/interview/${id}`, { headers: getHeaders() }).then(
-      handleResponse
-    ),
-
+  // Arena & History
+  getBankStats: () => request("/bank-stats"),
+  getHistory: () => request("/history"),
+  getInterview: (id) => request(`/interview/${id}`),
   generateQuestions: (formData) =>
-    fetch(`${BASE_URL}/generate-questions`, {
+    request("/generate-questions", {
       method: "POST",
-      headers: getHeaders(true),
       body: formData,
-    }).then(handleResponse),
-
+      isMultipart: true,
+    }),
   evaluateInterview: (payload) =>
-    fetch(`${BASE_URL}/evaluate-interview`, {
+    request("/evaluate-interview", { method: "POST", body: payload }),
+  retakeInterview: (originalInterviewId) =>
+    request("/retake-interview", {
       method: "POST",
-      headers: getHeaders(),
-      body: JSON.stringify(payload),
-    }).then(handleResponse),
+      body: { originalInterviewId },
+    }),
 
-  retakeInterview: (id) =>
-    fetch(`${BASE_URL}/retake-interview`, {
-      method: "POST",
-      headers: getHeaders(),
-      body: JSON.stringify({ originalInterviewId: id }),
-    }).then(handleResponse),
-
-  // Admin Panel
-  adminGetUsers: () =>
-    fetch(`${BASE_URL}/admin/users`, { headers: getHeaders() }).then(
-      handleResponse
-    ),
-
-  adminGetQueue: () =>
-    fetch(`${BASE_URL}/admin/rag-queue`, { headers: getHeaders() }).then(
-      handleResponse
-    ),
-
+  // Admin
+  adminGetUsers: () => request("/admin/users"),
+  adminGetQueue: () => request("/admin/rag-queue"),
   adminGrantCredits: (payload) =>
-    fetch(`${BASE_URL}/admin/grant-credits`, {
-      method: "POST",
-      headers: getHeaders(),
-      body: JSON.stringify(payload),
-    }).then(handleResponse),
-
+    request("/admin/grant-credits", { method: "POST", body: payload }),
   adminApproveQuestion: (id) =>
-    fetch(`${BASE_URL}/admin/approve-question/${id}`, {
-      method: "POST",
-      headers: getHeaders(),
-    }).then(handleResponse),
-
+    request(`/admin/approve-question/${id}`, { method: "POST" }),
   adminRejectQuestion: (id) =>
-    fetch(`${BASE_URL}/admin/reject-question/${id}`, {
-      method: "DELETE",
-      headers: getHeaders(),
-    }).then(handleResponse),
-
+    request(`/admin/reject-question/${id}`, { method: "DELETE" }),
   adminApproveAll: () =>
-    fetch(`${BASE_URL}/admin/approve-all-pending`, {
-      method: "POST",
-      headers: getHeaders(),
-    }).then(handleResponse),
-
+    request("/admin/approve-all-pending", { method: "POST" }),
   adminResolveGaps: (payload) =>
-    fetch(`${BASE_URL}/admin/resolve-gaps`, {
-      method: "POST",
-      headers: getHeaders(),
-      body: JSON.stringify(payload),
-    }).then(handleResponse),
+    request("/admin/resolve-gaps", { method: "POST", body: payload }),
 };
 
 export default BASE_URL;

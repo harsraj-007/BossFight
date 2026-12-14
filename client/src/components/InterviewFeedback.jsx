@@ -32,51 +32,81 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
       return "var(--danger)";
     };
 
+    const getRankInfo = (score) => {
+      if (score >= 80) {
+        return {
+          cls: "rank-s",
+          stamp: "🏆 S-RANK • BOSS DEFEATED",
+          color: "var(--success)",
+        };
+      }
+      if (score >= 60) {
+        return {
+          cls: "rank-a",
+          stamp: "⚔️ A-RANK • VICTORY CLEAR",
+          color: "var(--gold-bright)",
+        };
+      }
+      if (score >= 40) {
+        return {
+          cls: "rank-a",
+          stamp: "🛡️ B-RANK • SURVIVED ENCOUNTER",
+          color: "var(--warning)",
+        };
+      }
+      return {
+        cls: "rank-f",
+        stamp: "💀 DEFEATED • TRAIN & REMATCH",
+        color: "var(--danger)",
+      };
+    };
+
+    const rank = getRankInfo(report.overallScore ?? 0);
+
     const statusBadge = (status) => {
       if (status === "hit")
-        return { label: "✓ HIT (1.0)", color: "var(--success)" };
+        return { label: "✓ HIT (+1.0)", color: "var(--success)" };
       if (status === "partial")
-        return { label: "◐ PARTIAL (0.5)", color: "var(--warning)" };
+        return { label: "◐ PARTIAL (+0.5)", color: "var(--warning)" };
       return { label: "✕ MISS (0.0)", color: "var(--danger)" };
     };
 
     return (
-      <div style={{ marginTop: "24px" }}>
-        {/* EXECUTIVE SCOREBOARD */}
-        <div
-          className="admin-card"
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: "16px",
-            marginBottom: "20px",
-          }}
-        >
+      <div style={{ marginTop: "20px" }}>
+        {/* BATTLE RESULT BANNER */}
+        <div className={`battle-banner ${rank.cls}`}>
           <div>
+            <div className="rank-stamp" style={{ color: rank.color }}>
+              {rank.stamp}
+            </div>
             <div
               style={{
+                fontFamily: "var(--font-mono)",
                 fontSize: "11px",
                 color: "var(--text-muted)",
                 textTransform: "uppercase",
-                letterSpacing: "0.1em",
+                letterSpacing: "0.08em",
               }}
             >
-              Rubric-Based Score
+              Rubric Combat Score
               {report.modelUsed ? ` • Grader: ${report.modelUsed}` : ""}
             </div>
             <div
-              style={{ fontSize: "28px", fontWeight: "700", marginTop: "4px" }}
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: "30px",
+                fontWeight: "700",
+                marginTop: "6px",
+              }}
             >
               {report.overallScore}
-              <span style={{ fontSize: "16px", color: "var(--text-muted)" }}>
+              <span style={{ fontSize: "15px", color: "var(--text-muted)" }}>
                 /100
               </span>{" "}
               {verdictText && (
                 <span
                   style={{
-                    fontSize: "14px",
+                    fontSize: "13px",
                     color: scoreColor(report.overallScore),
                     marginLeft: "10px",
                   }}
@@ -93,11 +123,11 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
                 className="pill-btn active"
                 onClick={() => onPracticeWeakAreas(weakCategories)}
               >
-                🎯 Practice Weak Areas ({weakCategories.join(", ")})
+                🎯 Train Weak Areas ({weakCategories.join(", ")})
               </button>
             )}
             <button className="btn-secondary" onClick={downloadReport}>
-              📥 Export Report (.md)
+              📥 Export Log (.md)
             </button>
           </div>
         </div>
@@ -107,35 +137,27 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
           <div
             className="admin-card"
             style={{
-              marginBottom: "20px",
+              marginBottom: "18px",
               fontSize: "13px",
-              lineHeight: "1.6",
+              lineHeight: "1.65",
               color: "var(--text-main)",
             }}
           >
-            <div
-              style={{
-                fontSize: "11px",
-                color: "var(--text-muted)",
-                textTransform: "uppercase",
-                letterSpacing: "0.08em",
-                marginBottom: "6px",
-              }}
-            >
-              Executive Summary
+            <div className="field-label" style={{ marginBottom: "6px" }}>
+              Battle Debrief
             </div>
             {report.executiveSummary}
           </div>
         )}
 
-        {/* CATEGORY AVERAGES BAR */}
+        {/* DOMAIN STAT BARS */}
         {report.categoryAverages && (
           <div
             style={{
               display: "flex",
               gap: "12px",
               flexWrap: "wrap",
-              marginBottom: "20px",
+              marginBottom: "18px",
             }}
           >
             {Object.entries(report.categoryAverages).map(([cat, avg]) => (
@@ -143,23 +165,41 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
                 key={cat}
                 className="admin-card"
                 style={{
-                  flex: "1 1 160px",
+                  flex: "1 1 170px",
                   marginBottom: 0,
-                  padding: "12px 16px",
+                  padding: "12px 14px",
                 }}
               >
-                <div style={{ fontSize: "11px", color: "var(--text-muted)" }}>
-                  {cat}
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "11px",
+                    color: "var(--text-muted)",
+                  }}
+                >
+                  <span>{cat}</span>
+                  <strong style={{ color: scoreColor(avg) }}>{avg}/100</strong>
                 </div>
                 <div
                   style={{
-                    fontSize: "18px",
-                    fontWeight: "600",
-                    marginTop: "4px",
-                    color: scoreColor(avg),
+                    width: "100%",
+                    height: "5px",
+                    background: "var(--bg-main)",
+                    borderRadius: "3px",
+                    overflow: "hidden",
+                    marginTop: "8px",
                   }}
                 >
-                  {avg}/100
+                  <div
+                    style={{
+                      width: `${Math.max(0, Math.min(100, avg))}%`,
+                      height: "100%",
+                      background: scoreColor(avg),
+                    }}
+                  />
                 </div>
               </div>
             ))}
@@ -173,8 +213,8 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-              gap: "16px",
-              marginBottom: "24px",
+              gap: "14px",
+              marginBottom: "22px",
             }}
           >
             <div
@@ -186,15 +226,16 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
             >
               <div
                 style={{
-                  fontSize: "12px",
-                  fontWeight: "600",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "11px",
+                  fontWeight: "700",
                   color: "var(--success)",
                   textTransform: "uppercase",
                   letterSpacing: "0.08em",
                   marginBottom: "10px",
                 }}
               >
-                ✓ What Went Great
+                ✓ Critical Hits (Strengths)
               </div>
               {report.overallStrengths?.length > 0 ? (
                 <ul
@@ -233,15 +274,16 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
             >
               <div
                 style={{
-                  fontSize: "12px",
-                  fontWeight: "600",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "11px",
+                  fontWeight: "700",
                   color: "var(--danger)",
                   textTransform: "uppercase",
                   letterSpacing: "0.08em",
                   marginBottom: "10px",
                 }}
               >
-                ✕ Needs Improvement
+                ✕ Armor Gaps (Study Next)
               </div>
               {report.overallWeaknesses?.length > 0 ? (
                 <ul
@@ -273,7 +315,7 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
           </div>
         )}
 
-        {/* PER-QUESTION CHECKLIST BREAKDOWN */}
+        {/* STAGE-BY-STAGE COMBAT BREAKDOWN */}
         {report.questionEvaluations.map((qEval, arrIdx) => {
           const keypoints =
             qEval.keypointBreakdown || qEval.keypointResults || [];
@@ -286,13 +328,15 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
             <div
               key={qEval.questionIndex ?? arrIdx}
               className="admin-card"
-              style={{ marginBottom: "16px" }}
+              style={{ marginBottom: "14px" }}
             >
               <div
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
+                  alignItems: "center",
                   marginBottom: "8px",
+                  fontFamily: "var(--font-mono)",
                 }}
               >
                 <span
@@ -302,20 +346,22 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
                     textTransform: "uppercase",
                   }}
                 >
-                  Q{arrIdx + 1} • {qEval.category} • {qEval.difficulty}
+                  Stage {String(arrIdx + 1).padStart(2, "0")} • {qEval.category} •{" "}
+                  {qEval.difficulty}
                 </span>
                 <strong
                   style={{
                     color: wasOmitted
                       ? "var(--text-muted)"
                       : scoreColor(qEval.score),
+                    fontSize: "13px",
                   }}
                 >
                   {wasOmitted ? "NOT GRADED" : `${qEval.score}/100`}
                 </strong>
               </div>
 
-              <h4 style={{ margin: "0 0 12px 0", fontSize: "15px" }}>
+              <h4 style={{ margin: "0 0 12px 0", fontSize: "15px", lineHeight: "1.5" }}>
                 {qEval.question}
               </h4>
 
@@ -328,17 +374,18 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
                     cursor: "pointer",
                   }}
                 >
-                  <summary style={{ color: "var(--text-main)" }}>
+                  <summary style={{ color: "var(--text-main)", fontWeight: "500" }}>
                     Your Submitted Answer
                   </summary>
                   <p
                     style={{
                       margin: "8px 0 0 0",
-                      padding: "10px",
-                      background: "var(--bg-panel)",
+                      padding: "10px 12px",
+                      background: "var(--bg-main)",
+                      border: "1px solid var(--border)",
                       borderRadius: "6px",
                       whiteSpace: "pre-wrap",
-                      lineHeight: "1.5",
+                      lineHeight: "1.55",
                     }}
                   >
                     {qEval.candidateAnswer?.trim() || "(No answer provided)"}
@@ -346,7 +393,7 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
                 </details>
               )}
 
-              <div style={{ display: "grid", gap: "8px", marginBottom: "14px" }}>
+              <div style={{ display: "grid", gap: "8px", marginBottom: "12px" }}>
                 {keypoints.map((kp, idx) => {
                   const badge = statusBadge(kp.status);
                   return (
@@ -370,6 +417,7 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
                         <span>{kp.keypoint}</span>
                         <strong
                           style={{
+                            fontFamily: "var(--font-mono)",
                             color: badge.color,
                             whiteSpace: "nowrap",
                             fontSize: "11px",
@@ -397,10 +445,10 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
                   style={{
                     fontSize: "12px",
                     color: "var(--danger)",
-                    marginBottom: "10px",
+                    marginBottom: "8px",
                   }}
                 >
-                  <strong>⚠️ Triggered Candidate Trap (-15 pts):</strong>{" "}
+                  <strong>⚠️ Trap Triggered (-15 pts):</strong>{" "}
                   {qEval.triggeredTraps.join(" | ")}
                 </div>
               )}
@@ -411,10 +459,11 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
                     fontSize: "13px",
                     color: "var(--text-muted)",
                     margin: "0 0 8px 0",
-                    lineHeight: "1.5",
+                    lineHeight: "1.55",
                   }}
                 >
-                  <strong>Feedback:</strong> {feedbackText}
+                  <strong style={{ color: "var(--text-main)" }}>Feedback:</strong>{" "}
+                  {feedbackText}
                 </p>
               )}
 
@@ -424,10 +473,10 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
                     fontSize: "13px",
                     color: "var(--text-main)",
                     margin: "0 0 8px 0",
-                    lineHeight: "1.5",
+                    lineHeight: "1.55",
                   }}
                 >
-                  <strong>Model Answer:</strong> {qEval.idealAnswerSummary}
+                  <strong>Model Counter:</strong> {qEval.idealAnswerSummary}
                 </p>
               )}
 
@@ -435,7 +484,7 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
                 <p
                   style={{
                     fontSize: "12px",
-                    color: "var(--warning)",
+                    color: "var(--gold-bright)",
                     margin: 0,
                   }}
                 >
@@ -451,20 +500,20 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
 
   // Fallback for legacy markdown reports
   return (
-    <div style={{ marginTop: "32px" }}>
+    <div style={{ marginTop: "24px" }}>
       <div
         style={{
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          marginBottom: "20px",
+          marginBottom: "18px",
         }}
       >
         <h3 className="panel-title" style={{ margin: 0 }}>
-          Evaluation Report
+          Battle Report
         </h3>
         <button className="btn-secondary" onClick={downloadReport}>
-          📥 Download Report (.md)
+          📥 Export Log (.md)
         </button>
       </div>
       <div className="markdown-body">

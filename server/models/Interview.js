@@ -20,8 +20,11 @@ const interviewSchema = new mongoose.Schema(
 
         // Stores the structured Deterministic Checklist Grader JSON output
         evaluationReport: { type: Object, default: null },
+        gradingInProgress: { type: Boolean, default: false },
     },
     { timestamps: true }
 );
+
+interviewSchema.index({ userId: 1, createdAt: -1 });
 
 module.exports = mongoose.model("Interview", interviewSchema);

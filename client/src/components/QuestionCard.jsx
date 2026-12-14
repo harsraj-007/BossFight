@@ -33,20 +33,21 @@ function QuestionCard({ question, blueprint = {}, index, answer, setAnswer }) {
   const stopSpeaking = () => {
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
-      setIsSpeaking(false);
     }
+    setIsSpeaking(false);
   };
 
   useEffect(() => {
-    if (autoSpeak && question) {
-      const timer = setTimeout(() => speakQuestion(question), 150);
-      return () => {
-        clearTimeout(timer);
-        stopSpeaking();
-      };
-    } else {
-      stopSpeaking();
+    if (!autoSpeak || !question) {
+      window.speechSynthesis?.cancel();
+      return;
     }
+
+    const timer = setTimeout(() => speakQuestion(question), 150);
+    return () => {
+      clearTimeout(timer);
+      window.speechSynthesis?.cancel();
+    };
   }, [index, question, autoSpeak]);
 
   const wordCount = (answer || "").trim()
@@ -60,76 +61,89 @@ function QuestionCard({ question, blueprint = {}, index, answer, setAnswer }) {
 
   return (
     <div>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          gap: "16px",
-          marginBottom: "16px",
-        }}
-      >
-        <h3
-          style={{
-            margin: 0,
-            fontSize: "16px",
-            lineHeight: "1.5",
-            flex: 1,
-          }}
-        >
-          {question}
-        </h3>
-
-        <div style={{ display: "flex", gap: "8px", flexShrink: 0 }}>
-          <button
-            type="button"
-            className={`pill-btn ${isSpeaking ? "active" : ""}`}
-            style={{ padding: "6px 12px", fontSize: "11px" }}
-            onClick={() =>
-              isSpeaking ? stopSpeaking() : speakQuestion(question)
-            }
-          >
-            {isSpeaking ? "⏹ Speaking..." : "🔊 Replay"}
-          </button>
-
-          <button
-            type="button"
-            className="pill-btn"
-            style={{
-              padding: "6px 10px",
-              fontSize: "11px",
-              color: autoSpeak ? "var(--success)" : "var(--text-muted)",
-            }}
-            onClick={() => setAutoSpeak((prev) => !prev)}
-            title="Toggle automatic voice reading on question change"
-          >
-            {autoSpeak ? "Auto-Voice: ON" : "Auto-Voice: OFF"}
-          </button>
-        </div>
-      </div>
-
-      {keypointCount > 0 && (
+      <div className="question-box">
         <div
           style={{
-            fontSize: "12px",
-            color: "var(--text-muted)",
-            marginBottom: "16px",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "flex-start",
+            gap: "16px",
+            flexWrap: "wrap",
           }}
         >
-          Graded equally across {keypointCount} rubric checkpoints.
+          <div style={{ flex: 1, minWidth: "240px" }}>
+            <div
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: "10px",
+                color: "var(--gold-bright)",
+                letterSpacing: "0.1em",
+                textTransform: "uppercase",
+                marginBottom: "8px",
+              }}
+            >
+              Boss Challenge • Stage {String(index + 1).padStart(2, "0")}
+            </div>
+            <h3
+              style={{
+                margin: 0,
+                fontSize: "16px",
+                lineHeight: "1.55",
+                color: "var(--text-main)",
+              }}
+            >
+              {question}
+            </h3>
+          </div>
+
+          <div style={{ display: "flex", gap: "8px", flexShrink: 0 }}>
+            <button
+              type="button"
+              className={`pill-btn ${isSpeaking ? "active" : ""}`}
+              style={{ padding: "6px 12px", fontSize: "11px" }}
+              onClick={() =>
+                isSpeaking ? stopSpeaking() : speakQuestion(question)
+              }
+            >
+              {isSpeaking ? "⏹ Speaking" : "🔊 Replay"}
+            </button>
+
+            <button
+              type="button"
+              className="pill-btn"
+              style={{
+                padding: "6px 10px",
+                fontSize: "11px",
+                color: autoSpeak ? "var(--success)" : "var(--text-muted)",
+              }}
+              onClick={() => {
+                if (autoSpeak) stopSpeaking();
+                setAutoSpeak((prev) => !prev);
+              }}
+              title="Toggle automatic voice reading on stage change"
+            >
+              {autoSpeak ? "Auto-Voice: ON" : "Auto-Voice: OFF"}
+            </button>
+          </div>
         </div>
-      )}
+
+        {keypointCount > 0 && (
+          <div
+            style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: "11px",
+              color: "var(--text-muted)",
+              marginTop: "12px",
+            }}
+          >
+            ⚔️ {keypointCount} Rubric Checkpoints Required for Full Damage
+          </div>
+        )}
+      </div>
 
       <div className="voice-ctrl">
-        <span
-          style={{
-            fontSize: "12px",
-            color: "var(--text-muted)",
-            textTransform: "uppercase",
-            letterSpacing: "0.05em",
-          }}
-        >
-          Your Answer
+        <span className="field-label" style={{ marginBottom: 0 }}>
+          Your Counter-Attack
         </span>
         <div onClick={stopSpeaking}>
           <VoiceInput
@@ -142,10 +156,10 @@ function QuestionCard({ question, blueprint = {}, index, answer, setAnswer }) {
 
       <textarea
         className="textarea"
-        placeholder="Explain the core mechanism, trade-offs, and edge cases in your own words..."
+        placeholder="Explain the core mechanism, trade-offs, and edge cases..."
         value={answer}
         onChange={(e) => setAnswer(e.target.value)}
-        style={{ minHeight: "200px" }}
+        style={{ minHeight: "205px" }}
       />
 
       <div
@@ -153,7 +167,8 @@ function QuestionCard({ question, blueprint = {}, index, answer, setAnswer }) {
           display: "flex",
           justifyContent: "flex-end",
           marginTop: "8px",
-          fontSize: "12px",
+          fontFamily: "var(--font-mono)",
+          fontSize: "11px",
           color: "var(--text-muted)",
         }}
       >

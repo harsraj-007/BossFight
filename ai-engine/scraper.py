@@ -19,6 +19,7 @@ from db import (
     knowledge_gaps_col,
     QuestionBlueprint,
     GradingRubric,
+    generate_content_with_fallback,
 )
 
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
@@ -388,9 +389,12 @@ def _validate_public_url(url: str) -> str:
     return url
 
 
+MAX_SOURCE_DOWNLOAD_BYTES = 512 * 1024  # 512 KB cap prevents memory exhaustion
+
+
 def fetch_source_content(url: str, max_chars: int = 8000) -> str:
     """
-    Fetches a public URL safely (validating redirects against private IPs).
+    Fetches a public URL safely (validating redirects against private IPs and capping download size).
     Uses Reddit .rss XML endpoint automatically for reddit.com/r/ URLs.
     Raises ValueError on fetch failure instead of failing silently.
     """
@@ -406,25 +410,43 @@ def fetch_source_content(url: str, max_chars: int = 8000) -> str:
     }
 
     current_url = target_url
-    resp = None
-    with httpx.Client(timeout=20.0, follow_redirects=False) as http_client:
+    status_code = None
+    body_text = ""
+
+    with httpx.Client(timeout=20.0, follow_redirects=False, verify=True) as http_client:
         for _ in range(4):
             _validate_public_url(current_url)
-            resp = http_client.get(current_url, headers=headers)
-            if resp.status_code in (301, 302, 303, 307, 308) and resp.headers.get("location"):
-                current_url = urljoin(current_url, resp.headers["location"])
-                continue
-            break
+            with http_client.stream("GET", current_url, headers=headers) as resp:
+                status_code = resp.status_code
+                if status_code in (301, 302, 303, 307, 308) and resp.headers.get("location"):
+                    current_url = urljoin(current_url, resp.headers["location"])
+                    continue
 
-    if resp is None or resp.status_code != 200:
-        code = resp.status_code if resp is not None else "no response"
+                if status_code != 200:
+                    raise ValueError(
+                        f"Could not fetch URL (HTTP {status_code}). Paste the article text manually instead."
+                    )
+
+                chunks = bytearray()
+                for chunk in resp.iter_bytes(chunk_size=16384):
+                    chunks.extend(chunk)
+                    if len(chunks) >= MAX_SOURCE_DOWNLOAD_BYTES:
+                        break
+                encoding = resp.encoding or "utf-8"
+                body_text = bytes(chunks[:MAX_SOURCE_DOWNLOAD_BYTES]).decode(encoding, errors="replace")
+                break
+        else:
+            raise ValueError("Too many redirects while fetching URL.")
+
+    if status_code != 200 or not body_text:
+        code = status_code if status_code is not None else "no response"
         raise ValueError(f"Could not fetch URL (HTTP {code}). Paste the article text manually instead.")
 
-    soup = BeautifulSoup(resp.text, "html.parser")
+    soup = BeautifulSoup(body_text, "html.parser")
     for tag in soup(["script", "style", "nav", "footer", "header", "noscript"]):
         tag.decompose()
 
-    if "<entry>" in resp.text:
+    if "<entry>" in body_text:
         chunks = []
         for entry in soup.find_all("entry")[:12]:
             t = entry.find("title")
@@ -502,14 +524,10 @@ def resolve_knowledge_gaps(
     {combined_source[:7500]}
     """
 
-    ai_resp = genai_client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            temperature=0.1,
-            response_mime_type="application/json",
-            response_schema=list[IngestedBlueprintItem],
-        ),
+    ai_resp = generate_content_with_fallback(
+        prompt=prompt,
+        schema=list[IngestedBlueprintItem],
+        temperature=0.1,
     )
     extracted_list = json.loads(ai_resp.text)
 

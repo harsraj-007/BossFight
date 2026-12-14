@@ -1,10 +1,9 @@
 const axios = require("axios");
 const FormData = require("form-data");
+const mongoose = require("mongoose");
 const Interview = require("../models/Interview");
 const creditService = require("../services/creditService");
-
-const FASTAPI_URL = process.env.FASTAPI_URL || "http://127.0.0.1:8000";
-const ENGINE_SECRET = process.env.ENGINE_SECRET || "bossfight_internal_secret";
+const { FASTAPI_URL, ENGINE_SECRET } = require("../config/env");
 
 // Strip rubrics, answer tokens, and internal scores before sending to browser
 function stripSensitiveBlueprint(bp) {
@@ -13,6 +12,14 @@ function stripSensitiveBlueprint(bp) {
     return {
         ...safeFields,
         keypointCount: gradingRubric?.expectedKeypoints?.length || 0,
+    };
+}
+
+function sanitizeInterview(iv) {
+    if (!iv || iv.evaluationReport) return iv;
+    return {
+        ...iv,
+        questionBlueprints: (iv.questionBlueprints || []).map(stripSensitiveBlueprint),
     };
 }
 
@@ -66,6 +73,41 @@ const getBankStats = async (req, res) => {
 
 const generateQuestions = async (req, res) => {
     const userId = req.user.userId;
+    const {
+        role = "SDE",
+        difficulty = "Medium",
+        experience = "0-1 Years",
+        company = "General",
+        jobDescription = "",
+        resumeText = "",
+        focusCategories = "[]"
+    } = req.body || {};
+
+    if (
+        typeof role !== "string" || !role.trim() || role.trim().length > 100 ||
+        typeof difficulty !== "string" || difficulty.length > 32 ||
+        typeof experience !== "string" || experience.length > 50 ||
+        typeof company !== "string" || company.length > 100 ||
+        typeof jobDescription !== "string" || jobDescription.length > 8000 ||
+        typeof resumeText !== "string" || resumeText.length > 20000
+    ) {
+        return res.status(400).json({ error: "Invalid interview parameter format or length" });
+    }
+
+    let parsedCategories;
+    try {
+        parsedCategories = typeof focusCategories === "string" ? JSON.parse(focusCategories) : focusCategories;
+        if (!Array.isArray(parsedCategories) || parsedCategories.length > 10 || !parsedCategories.every((c) => typeof c === "string")) {
+            return res.status(400).json({ error: "focusCategories must be an array of strings" });
+        }
+    } catch {
+        return res.status(400).json({ error: "Invalid focusCategories format" });
+    }
+
+    const cleanRole = role.trim();
+    const cleanDifficulty = difficulty.trim() || "Medium";
+    const cleanExperience = experience.trim() || "0-1 Years";
+    const cleanCompany = company.trim() || "General";
 
     const creditResult = await creditService.consumeInterviewCredits(userId);
     if (!creditResult.success) {
@@ -73,16 +115,6 @@ const generateQuestions = async (req, res) => {
     }
 
     try {
-        const {
-            role = "SDE",
-            difficulty = "Medium",
-            experience = "0-1 Years",
-            company = "General",
-            jobDescription = "",
-            resumeText = "",
-            focusCategories = "[]"
-        } = req.body;
-
         const recentInterviews = await Interview.find({ userId })
             .sort({ createdAt: -1 })
             .limit(3)
@@ -93,20 +125,15 @@ const generateQuestions = async (req, res) => {
             .filter(id => id && !String(id).startsWith("fallback_"));
 
         const form = new FormData();
-        form.append("role", role);
-        form.append("difficulty", difficulty);
-        form.append("experience", experience);
-        form.append("company", company);
+        form.append("role", cleanRole);
+        form.append("difficulty", cleanDifficulty);
+        form.append("experience", cleanExperience);
+        form.append("company", cleanCompany);
         form.append("jobDescription", jobDescription);
         form.append("resumeText", resumeText);
         form.append("numQuestions", "5");
         form.append("excludedIds", JSON.stringify(excludedIds));
-        form.append(
-            "focusCategories",
-            typeof focusCategories === "string"
-                ? focusCategories
-                : JSON.stringify(focusCategories)
-        );
+        form.append("focusCategories", JSON.stringify(parsedCategories));
 
         if (req.file) {
             form.append("resumeFile", req.file.buffer, {
@@ -133,10 +160,10 @@ const generateQuestions = async (req, res) => {
         // Save full blueprints in MongoDB for server-side grading
         const interview = await Interview.create({
             userId,
-            role,
-            difficulty,
-            experience,
-            company,
+            role: cleanRole,
+            difficulty: cleanDifficulty,
+            experience: cleanExperience,
+            company: cleanCompany,
             questions,
             questionBlueprints
         });
@@ -153,6 +180,9 @@ const generateQuestions = async (req, res) => {
     } catch (error) {
         console.error("RAG Generation Error:", error.message);
         await creditService.refundCredits(userId);
+        if (error.response?.status === 400 && error.response?.data?.detail) {
+            return res.status(400).json({ error: error.response.data.detail });
+        }
         res.status(503).json({
             error: "AI RAG Engine is offline or unreachable. Your 10 credits have been automatically refunded."
         });
@@ -165,15 +195,7 @@ const getHistory = async (req, res) => {
             .sort({ createdAt: -1 })
             .lean();
 
-        const sanitized = interviews.map((iv) => {
-            if (iv.evaluationReport) return iv;
-            return {
-                ...iv,
-                questionBlueprints: (iv.questionBlueprints || []).map(stripSensitiveBlueprint),
-            };
-        });
-
-        res.json(sanitized);
+        res.json(interviews.map(sanitizeInterview));
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: "Failed to fetch history" });
@@ -182,6 +204,10 @@ const getHistory = async (req, res) => {
 
 const getInterviewById = async (req, res) => {
     try {
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(400).json({ error: "Invalid interview ID" });
+        }
+
         const interview = await Interview.findOne({
             _id: req.params.id,
             userId: req.user.userId,
@@ -191,13 +217,7 @@ const getInterviewById = async (req, res) => {
             return res.status(404).json({ error: "Interview not found" });
         }
 
-        if (!interview.evaluationReport) {
-            interview.questionBlueprints = (interview.questionBlueprints || []).map(
-                stripSensitiveBlueprint
-            );
-        }
-
-        res.json(interview);
+        res.json(sanitizeInterview(interview));
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: "Failed to fetch interview" });
@@ -205,10 +225,18 @@ const getInterviewById = async (req, res) => {
 };
 
 const evaluateInterview = async (req, res) => {
-    try {
-        const { role, responses = [], interviewId } = req.body;
-        const userId = req.user.userId;
+    const { responses, interviewId } = req.body || {};
+    const userId = req.user.userId;
 
+    if (!mongoose.isValidObjectId(interviewId)) {
+        return res.status(400).json({ error: "Invalid interview ID" });
+    }
+    if (!Array.isArray(responses)) {
+        return res.status(400).json({ error: "responses must be an array" });
+    }
+
+    let lockAcquired = false;
+    try {
         const existingInterview = await Interview.findOne({ _id: interviewId, userId });
         if (!existingInterview) {
             return res.status(404).json({ error: "Interview not found or unauthorized" });
@@ -222,27 +250,55 @@ const evaluateInterview = async (req, res) => {
             });
         }
 
-        const storedQuestions = existingInterview.questions || [];
-        const blueprints = existingInterview.questionBlueprints || [];
-        const answers = storedQuestions.map((_, idx) => responses[idx]?.answer || "");
+        // Prevent duplicate concurrent grading calls for the same interview
+        const lockedInterview = await Interview.findOneAndUpdate(
+            {
+                _id: interviewId,
+                userId,
+                evaluationReport: null,
+                gradingInProgress: { $ne: true },
+            },
+            { $set: { gradingInProgress: true } },
+            { returnDocument: "after" }
+        );
 
-        // Always grade against server-stored questions and rubrics
+        if (!lockedInterview) {
+            const latest = await Interview.findOne({ _id: interviewId, userId });
+            if (latest?.evaluationReport && latest?.overallFeedback) {
+                return res.json({
+                    overallFeedback: latest.overallFeedback,
+                    evaluationReport: latest.evaluationReport,
+                    cached: true
+                });
+            }
+            return res.status(409).json({ error: "Interview evaluation is already in progress" });
+        }
+        lockAcquired = true;
+
+        const storedQuestions = lockedInterview.questions || [];
+        const blueprints = lockedInterview.questionBlueprints || [];
+        const answers = storedQuestions.map((_, idx) => {
+            const raw = responses[idx]?.answer;
+            return typeof raw === "string" ? raw.slice(0, 12000) : "";
+        });
+
+        // Always grade against server-stored role, questions, and rubrics
         const qaPairs = storedQuestions.map((qText, idx) => {
             const matchedBlueprint = blueprints[idx] || {};
             return {
                 question: qText,
                 answer: answers[idx],
                 category: matchedBlueprint.category || "CS Fundamentals",
-                difficulty: matchedBlueprint.difficulty || existingInterview.difficulty || "Medium",
+                difficulty: matchedBlueprint.difficulty || lockedInterview.difficulty || "Medium",
                 gradingRubric: matchedBlueprint.gradingRubric || null
             };
         });
 
         const gradeResp = await axios.post(`${FASTAPI_URL}/grade-interview`, {
-            role: role || existingInterview.role || "SDE",
-            company: existingInterview.company || "General",
-            experience: existingInterview.experience || "0-1 Years",
-            difficulty: existingInterview.difficulty || "Medium",
+            role: lockedInterview.role || "SDE",
+            company: lockedInterview.company || "General",
+            experience: lockedInterview.experience || "0-1 Years",
+            difficulty: lockedInterview.difficulty || "Medium",
             qaPairs
         }, {
             headers: { "X-Engine-Secret": ENGINE_SECRET },
@@ -257,7 +313,8 @@ const evaluateInterview = async (req, res) => {
             {
                 answers,
                 overallFeedback: fullFeedback,
-                evaluationReport: structuredReport
+                evaluationReport: structuredReport,
+                gradingInProgress: false
             },
             { returnDocument: "after" }
         );
@@ -268,9 +325,17 @@ const evaluateInterview = async (req, res) => {
         });
 
     } catch (error) {
+        if (lockAcquired) {
+            await Interview.updateOne(
+                { _id: interviewId, userId },
+                { $set: { gradingInProgress: false } }
+            ).catch(() => {});
+        }
         console.error("Evaluation error:", error.message);
-        const detail = error.response?.data?.detail;
-        res.status(error.response?.status || 500).json({
+        const status = error.response?.status;
+        const isClientErr = status >= 400 && status < 500;
+        const detail = isClientErr ? error.response?.data?.detail : null;
+        res.status(isClientErr ? status : 500).json({
             error: detail || "Interview evaluation failed. Ensure FastAPI engine is running."
         });
     }
@@ -278,16 +343,24 @@ const evaluateInterview = async (req, res) => {
 
 const retakeInterview = async (req, res) => {
     const userId = req.user.userId;
-    const { originalInterviewId } = req.body;
+    const { originalInterviewId } = req.body || {};
 
-    const creditResult = await creditService.consumeInterviewCredits(userId);
-    if (!creditResult.success) {
-        return res.status(403).json({ error: creditResult.message });
+    if (!mongoose.isValidObjectId(originalInterviewId)) {
+        return res.status(400).json({ error: "Invalid originalInterviewId" });
     }
 
+    let creditsDeducted = false;
     try {
         const oldInterview = await Interview.findOne({ _id: originalInterviewId, userId });
-        if (!oldInterview) throw new Error("Original interview not found or unauthorized");
+        if (!oldInterview) {
+            return res.status(404).json({ error: "Original interview not found or unauthorized" });
+        }
+
+        const creditResult = await creditService.consumeInterviewCredits(userId);
+        if (!creditResult.success) {
+            return res.status(403).json({ error: creditResult.message });
+        }
+        creditsDeducted = true;
 
         const newInterview = await Interview.create({
             userId,
@@ -304,11 +377,16 @@ const retakeInterview = async (req, res) => {
             questionBlueprints: (newInterview.questionBlueprints || []).map(stripSensitiveBlueprint),
             interviewId: newInterview._id,
             credits: creditResult.credits,
-            role: newInterview.role
+            role: newInterview.role,
+            company: newInterview.company,
+            experience: newInterview.experience,
+            difficulty: newInterview.difficulty
         });
     } catch (error) {
         console.error(error);
-        await creditService.refundCredits(userId);
+        if (creditsDeducted) {
+            await creditService.refundCredits(userId);
+        }
         res.status(500).json({ error: "Failed to setup retake" });
     }
 };

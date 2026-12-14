@@ -1,11 +1,13 @@
 import os
+import asyncio
 from pathlib import Path
 from dotenv import load_dotenv
 from pymongo import MongoClient, ASCENDING
 from pydantic import BaseModel, Field
-from typing import List, Literal
+from typing import List, Literal, Any
 from datetime import datetime, timezone
 from google import genai
+from google.genai import types
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
@@ -54,6 +56,60 @@ genai_client = _engine.genai_client
 # Indexes for duplicate prevention and fast RAG filtering
 question_bank_col.create_index([("sourceUrl", ASCENDING), ("question", ASCENDING)], unique=True)
 question_bank_col.create_index([("status", ASCENDING), ("difficulty", ASCENDING), ("category", ASCENDING)])
+
+GEMINI_FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"]
+
+
+async def call_gemini_with_fallback(prompt: str, schema: Any, temperature: float = 0.0) -> tuple[Any, str]:
+    """Calls Gemini Flash with a 25s per-model timeout and automatic model fallback."""
+    for model_name in GEMINI_FALLBACK_MODELS:
+        try:
+            resp = await asyncio.wait_for(
+                genai_client.aio.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        temperature=temperature,
+                        response_mime_type="application/json",
+                        response_schema=schema,
+                        http_options=types.HttpOptions(
+                            timeout=25000,
+                            retry_options=types.HttpRetryOptions(attempts=1),
+                        ),
+                    ),
+                ),
+                timeout=28.0,
+            )
+            return resp, model_name
+        except Exception as exc:
+            print(f"   Model {model_name} unavailable ({type(exc).__name__}), trying backup...")
+            continue
+
+    raise RuntimeError("Gemini API quota exhausted or timed out across fallback models.")
+
+
+def generate_content_with_fallback(prompt: str, schema: Any, temperature: float = 0.1) -> Any:
+    """Synchronous Gemini Flash call with per-model timeout and fallback for worker threads."""
+    for model_name in GEMINI_FALLBACK_MODELS:
+        try:
+            return genai_client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    temperature=temperature,
+                    response_mime_type="application/json",
+                    response_schema=schema,
+                    http_options=types.HttpOptions(
+                        timeout=30000,
+                        retry_options=types.HttpRetryOptions(attempts=1),
+                    ),
+                ),
+            )
+        except Exception as exc:
+            print(f"   Model {model_name} unavailable ({type(exc).__name__}), trying backup...")
+            continue
+
+    raise RuntimeError("Gemini API quota exhausted or timed out across fallback models.")
 
 
 class GradingRubric(BaseModel):

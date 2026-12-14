@@ -33,6 +33,10 @@ const requestCredits = async (req, res) => {
             { returnDocument: "after" }
         ).select("credits creditRequestPending creditRequestAt");
 
+        if (!user) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
         res.json({
             message: "Credit request sent to Admin Command Center.",
             creditRequestPending: user.creditRequestPending,

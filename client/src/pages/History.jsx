@@ -20,13 +20,13 @@ function History() {
       }
     };
     fetchHistory();
-  }, []);
+  }, [showToast]);
 
   const handleRetake = async (originalInterviewId) => {
     setLoadingId(originalInterviewId);
     try {
       const data = await api.retakeInterview(originalInterviewId);
-      showToast("Arena configured for retake.", "success");
+      showToast("Arena configured for rematch.", "success");
       navigate("/dashboard", {
         state: {
           questions: data.questions,
@@ -34,6 +34,9 @@ function History() {
           interviewId: data.interviewId,
           credits: data.credits,
           role: data.role,
+          company: data.company,
+          experience: data.experience,
+          difficulty: data.difficulty,
         },
       });
     } catch (error) {
@@ -43,77 +46,134 @@ function History() {
     }
   };
 
+  const getScoreBadge = (score) => {
+    if (score >= 80) return { label: `🏆 ${score}/100`, color: "var(--success)" };
+    if (score >= 60) return { label: `⚔️ ${score}/100`, color: "var(--gold-bright)" };
+    if (score >= 40) return { label: `🛡️ ${score}/100`, color: "var(--warning)" };
+    return { label: `💀 ${score}/100`, color: "var(--danger)" };
+  };
+
   return (
     <div className="app-shell">
       <header className="top-nav">
         <div className="brand" onClick={() => navigate("/dashboard")}>
-          <span>⚔️ BossFight</span>
-          <span className="brand-tag">History</span>
+          <span className="brand-emblem">⚔️</span>
+          <div className="brand-text">
+            <span className="brand-name">BOSSFIGHT</span>
+            <span className="brand-tag">Battle Log</span>
+          </div>
         </div>
         <nav className="nav-actions">
           <button className="nav-btn" onClick={() => navigate("/dashboard")}>
-            Back to Arena
+            ← Back to Arena
           </button>
         </nav>
       </header>
 
-      <div className="history-grid">
-        {history.map((item) => (
-          <div key={item._id} className="history-card">
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-start",
-                marginBottom: "20px",
-              }}
-            >
-              <div>
-                <h3 style={{ margin: "0 0 8px 0" }}>
-                  {item.role}{" "}
-                  {item.evaluationReport?.overallScore !== undefined && (
-                    <span style={{ color: "var(--success)", fontSize: "15px" }}>
-                      • {item.evaluationReport.overallScore}/100
-                    </span>
-                  )}
-                </h3>
-                <div className="history-meta" style={{ marginBottom: 0 }}>
-                  <span>{new Date(item.createdAt).toLocaleDateString()}</span>
-                  <span>•</span>
-                  <span>{item.company}</span>
-                  <span>•</span>
-                  <span>{item.difficulty}</span>
-                </div>
-              </div>
-              <button
-                className="btn-secondary"
-                onClick={() => handleRetake(item._id)}
-                disabled={loadingId === item._id}
-              >
-                {loadingId === item._id ? "Loading..." : "🔁 Retake (10⚡)"}
-              </button>
-            </div>
+      {history.length === 0 ? (
+        <div className="panel" style={{ textAlign: "center", padding: "48px 24px" }}>
+          <h2 className="panel-title" style={{ marginBottom: "10px" }}>
+            No Encounters Recorded Yet
+          </h2>
+          <p style={{ color: "var(--text-muted)", fontSize: "14px", marginBottom: "20px" }}>
+            Enter your first boss fight to unlock combat scorecards and rematch history.
+          </p>
+          <button
+            className="btn-primary"
+            style={{ maxWidth: "260px" }}
+            onClick={() => navigate("/dashboard")}
+          >
+            ⚔️ Start First Fight
+          </button>
+        </div>
+      ) : (
+        <div className="history-grid">
+          {history.map((item) => {
+            const hasReport = Boolean(item.evaluationReport || item.overallFeedback);
+            const score = item.evaluationReport?.overallScore;
+            const badge = score !== undefined ? getScoreBadge(score) : null;
 
-            <details style={{ cursor: "pointer", color: "var(--text-muted)" }}>
-              <summary
-                style={{
-                  outline: "none",
-                  fontWeight: "500",
-                  marginBottom: "16px",
-                }}
-              >
-                View Full Rubric Report
-              </summary>
-              <div style={{ marginTop: "16px", cursor: "default" }}>
-                <InterviewFeedback
-                  report={item.evaluationReport}
-                  feedback={item.overallFeedback}
-                />
+            return (
+              <div key={item._id} className="history-card">
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "flex-start",
+                    gap: "12px",
+                    flexWrap: "wrap",
+                    marginBottom: "16px",
+                  }}
+                >
+                  <div>
+                    <h3 style={{ margin: "0 0 8px 0", fontSize: "16px" }}>
+                      {item.role}{" "}
+                      {badge && (
+                        <span
+                          style={{
+                            fontFamily: "var(--font-mono)",
+                            color: badge.color,
+                            fontSize: "13px",
+                            marginLeft: "8px",
+                          }}
+                        >
+                          {badge.label}
+                        </span>
+                      )}
+                    </h3>
+                    <div className="history-meta">
+                      <span>{new Date(item.createdAt).toLocaleDateString()}</span>
+                      <span>•</span>
+                      <span>{item.company}</span>
+                      <span>•</span>
+                      <span>{item.difficulty}</span>
+                    </div>
+                  </div>
+                  <button
+                    className="btn-secondary"
+                    onClick={() => handleRetake(item._id)}
+                    disabled={loadingId === item._id}
+                  >
+                    {loadingId === item._id ? "Loading..." : "🔁 Rematch (10⚡)"}
+                  </button>
+                </div>
+
+                {hasReport ? (
+                  <details style={{ cursor: "pointer", color: "var(--text-muted)" }}>
+                    <summary
+                      style={{
+                        outline: "none",
+                        fontFamily: "var(--font-mono)",
+                        fontSize: "12px",
+                        fontWeight: "600",
+                        color: "var(--gold-bright)",
+                      }}
+                    >
+                      View Battle Scorecard
+                    </summary>
+                    <div style={{ marginTop: "14px", cursor: "default" }}>
+                      <InterviewFeedback
+                        report={item.evaluationReport}
+                        feedback={item.overallFeedback}
+                      />
+                    </div>
+                  </details>
+                ) : (
+                  <span
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "11px",
+                      color: "var(--text-subtle)",
+                    }}
+                  >
+                    Encounter unfinished — click Rematch to retry this set.
+                  </span>
+                )}
               </div>
-            </details>
-          </div>
-        ))}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

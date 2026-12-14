@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pydantic import BaseModel
 from google.genai import types
 
-from db import genai_client, question_bank_col, knowledge_gaps_col
+from db import question_bank_col, knowledge_gaps_col, call_gemini_with_fallback
 from scraper import generate_embeddings_batch
 
 
@@ -106,41 +106,20 @@ TECH_SYNONYM_MAP = {
 }
 
 
-async def call_gemini_with_fallback(prompt: str, schema: Any, temperature: float = 0.0) -> tuple[Any, str]:
-    """Calls Gemini Flash with a 25s per-model timeout so fallback finishes inside Node's 65s limit."""
-    models = ["gemini-2.5-flash", "gemini-2.0-flash"]
-
-    for model_name in models:
-        try:
-            resp = await asyncio.wait_for(
-                genai_client.aio.models.generate_content(
-                    model=model_name,
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        temperature=temperature,
-                        response_mime_type="application/json",
-                        response_schema=schema,
-                        http_options=types.HttpOptions(
-                            timeout=25000,
-                            retry_options=types.HttpRetryOptions(attempts=1),
-                        ),
-                    ),
-                ),
-                timeout=28.0,
-            )
-            return resp, model_name
-        except Exception as e:
-            print(f"   ℹ️ Model {model_name} unavailable ({str(e)[:70]}...), trying backup...")
-            continue
-
-    raise RuntimeError("Gemini API quota exhausted or timed out across fallback models.")
-
-
 def parse_resume_pdf_bytes(pdf_bytes: bytes) -> str:
     if not pdf_bytes:
         return ""
-    reader = PdfReader(io.BytesIO(pdf_bytes))
-    pages_text = [page.extract_text().strip() for page in reader.pages if (page.extract_text() or "").strip()]
+    if not pdf_bytes.lstrip().startswith(b"%PDF-"):
+        raise ValueError("Uploaded file is not a valid PDF document.")
+    try:
+        reader = PdfReader(io.BytesIO(pdf_bytes))
+        pages_text = [
+            page.extract_text().strip()
+            for page in reader.pages
+            if (page.extract_text() or "").strip()
+        ]
+    except Exception as exc:
+        raise ValueError("Could not parse uploaded PDF file.") from exc
     return re.sub(r"\s+", " ", "\n".join(pages_text)).strip()
 
 
@@ -253,9 +232,17 @@ def retrieve_hybrid_rrf(
     if not all_approved_docs:
         return {"retrieved": [], "missingSkills": query_tokens[:5], "fallbackNotice": None}
 
+    q_dim = len(query_embedding)
+    valid_docs = [
+        d for d in all_approved_docs
+        if isinstance(d.get("embedding"), list) and len(d["embedding"]) == q_dim
+    ]
+    if not valid_docs:
+        return {"retrieved": [], "missingSkills": query_tokens[:5], "fallbackNotice": None}
+
     # Normalize tokens on BOTH sides so coverage matches query tokens accurately
     token_coverage: Dict[str, int] = {}
-    for d in all_approved_docs:
+    for d in valid_docs:
         doc_normalized_tokens = set(
             tokenize_for_bm25(" ".join(d.get("techTokens", [])) + " " + d.get("question", ""))
         )
@@ -264,37 +251,44 @@ def retrieve_hybrid_rrf(
 
     global_vocab = {tok for tok, count in token_coverage.items() if count >= 2}
 
-    # 1. Focus Category Filter (with honest notice if pool is too thin)
+    # 1. Focus Category Filter (prioritize matching categories even when pool < top_k)
+    cat_fallback = False
     if clean_categories:
-        filtered = [d for d in all_approved_docs if d.get("category") in clean_categories]
+        filtered = [d for d in valid_docs if d.get("category") in clean_categories]
         if len(filtered) >= top_k:
             candidates = filtered
         else:
-            candidates = all_approved_docs
+            candidates = valid_docs
+            cat_fallback = True
             notices.append(
                 f"Only {len(filtered)} approved question(s) in {', '.join(clean_categories)}; included closest matches from other topics."
             )
     else:
-        candidates = all_approved_docs
+        candidates = valid_docs
 
-    # 2. Difficulty Filter
+    # 2. Difficulty Filter (prioritize matching difficulty even when pool < top_k)
     req_diff_lower = (target_difficulty or "Medium").strip().lower()
     diff_filtered = [
         d for d in candidates
         if (d.get("difficulty") or "Medium").strip().lower() == req_diff_lower
     ]
+    diff_fallback = False
     if len(diff_filtered) >= top_k:
         candidates = diff_filtered
     else:
+        diff_fallback = True
         notices.append(
             f"Fewer than {top_k} {target_difficulty} questions in this pool; mixed difficulties included."
         )
 
-    # 3. Exclude recently seen questions from last 3 matches
+    # 3. Exclude recently seen questions from last 3 matches (prioritize unseen even when < top_k)
+    unseen_fallback = False
     if excluded_set:
         unseen = [c for c in candidates if str(c["_id"]) not in excluded_set]
         if len(unseen) >= top_k:
             candidates = unseen
+        else:
+            unseen_fallback = True
 
     num_docs = len(candidates)
 
@@ -336,54 +330,62 @@ def retrieve_hybrid_rrf(
         r_dense = int(cosine_ranks[idx])
         rrf_score = (1.0 / (rrf_k + r_bm25)) + (1.0 / (rrf_k + r_dense))
         diff_match = 1 if (doc.get("difficulty") or "Medium").lower() == req_diff_lower else 0
+        cat_match = 1 if (not cat_fallback or doc.get("category") in clean_categories) else 0
+        unseen_match = 1 if (not unseen_fallback or str(doc["_id"]) not in excluded_set) else 0
 
-        scored_results.append({
-            "questionId": str(doc["_id"]),
-            "question": doc["question"],
-            "company": doc.get("company", "General"),
-            "role": doc.get("role", "SDE"),
-            "difficulty": doc.get("difficulty", "Medium"),
-            "category": doc.get("category", "CS Fundamentals"),
-            "techTokens": doc.get("techTokens", []),
-            "gradingRubric": doc.get("gradingRubric", {}),
-            "sourceUrl": doc.get("sourceUrl", ""),
-            "sourcePlatform": doc.get("sourcePlatform", ""),
-            "_diffMatch": diff_match,
-            "metrics": {
-                "rrfScore": round(rrf_score, 6),
-                "cosineScore": round(float(cosine_scores[idx]), 4),
-                "bm25Score": round(float(bm25_scores[idx]), 4),
-                "bm25Rank": r_bm25,
-                "cosineRank": r_dense,
-            }
-        })
+        sort_key = (
+            cat_match,
+            unseen_match,
+            diff_match if diff_fallback else 0,
+            rrf_score + (0.001 * diff_match),
+        )
+        scored_results.append((
+            sort_key,
+            {
+                "questionId": str(doc["_id"]),
+                "question": doc["question"],
+                "company": doc.get("company", "General"),
+                "role": doc.get("role", "SDE"),
+                "difficulty": doc.get("difficulty", "Medium"),
+                "category": doc.get("category", "CS Fundamentals"),
+                "techTokens": doc.get("techTokens", []),
+                "gradingRubric": doc.get("gradingRubric", {}),
+                "sourceUrl": doc.get("sourceUrl", ""),
+                "sourcePlatform": doc.get("sourcePlatform", ""),
+                "metrics": {
+                    "rrfScore": round(rrf_score, 6),
+                    "cosineScore": round(float(cosine_scores[idx]), 4),
+                    "bm25Score": round(float(bm25_scores[idx]), 4),
+                    "bm25Rank": r_bm25,
+                    "cosineRank": r_dense,
+                },
+            },
+        ))
 
-    # Fixed exact RRF sort with subtle difficulty tie-break (+0.001)
-    scored_results.sort(
-        key=lambda x: x["metrics"]["rrfScore"] + (0.001 * x["_diffMatch"]),
-        reverse=True,
-    )
+    scored_results.sort(key=lambda pair: pair[0], reverse=True)
+    ordered_items = [item for _, item in scored_results]
 
     # Enforce category diversity (max 2 per category when no filter is active)
     max_per_bucket = 2 if not clean_categories else top_k
     top_candidates = []
+    seen_ids = set()
     bucket_counts: Dict[str, int] = {}
 
-    for item in scored_results:
-        item.pop("_diffMatch", None)
+    for item in ordered_items:
         bucket = item.get("category", "CS Fundamentals")
         if bucket_counts.get(bucket, 0) < max_per_bucket:
             top_candidates.append(item)
+            seen_ids.add(item["questionId"])
             bucket_counts[bucket] = bucket_counts.get(bucket, 0) + 1
         if len(top_candidates) == top_k:
             break
 
-    for item in scored_results:
-        item.pop("_diffMatch", None)
+    for item in ordered_items:
         if len(top_candidates) >= top_k:
             break
-        if item not in top_candidates:
+        if item["questionId"] not in seen_ids:
             top_candidates.append(item)
+            seen_ids.add(item["questionId"])
 
     missing_skills = [t for t in clean_query_tokens if t not in global_vocab]
 

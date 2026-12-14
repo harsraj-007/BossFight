@@ -11,15 +11,19 @@ function Signup() {
   const navigate = useNavigate();
   const { showToast } = useToast();
 
-  const handleSignup = async () => {
+  const handleSignup = async (e) => {
+    e?.preventDefault();
     if (!name || !email || !password) {
-      return showToast("Please fill in all operative details.", "error");
+      return showToast("Please fill in all challenger details.", "error");
     }
 
     setLoading(true);
     try {
-      await api.signup({ name, email, password });
-      showToast("Clearance granted. Please initialize login.", "success");
+      const data = await api.signup({ name, email, password });
+      showToast(
+        data.message || "Player profile forged. Check your email to verify.",
+        "success"
+      );
       navigate("/login");
     } catch (error) {
       showToast(error.message, "error");
@@ -30,43 +34,37 @@ function Signup() {
 
   return (
     <div className="app-shell auth-wrapper">
-      <div className="panel auth-card">
-        <div
-          className="panel-header"
-          style={{ textAlign: "center", borderBottom: "none" }}
-        >
-          <h2
-            className="panel-title"
-            style={{ fontSize: "16px", color: "var(--text-main)" }}
-          >
-            ⚔️ BossFight Registration
-          </h2>
+      <form className="panel auth-card" onSubmit={handleSignup}>
+        <div className="auth-hero">
+          <span className="auth-kicker">🛡️ New Challenger • +30 ⚡ Starter</span>
+          <h1 className="auth-heading">JOIN ARENA</h1>
+          <p className="auth-sub">Create your profile to unlock AI boss encounters.</p>
         </div>
 
         <div className="field-group">
-          <label className="field-label">Operative Designation (Name)</label>
+          <label className="field-label">Challenger Name</label>
           <input
             className="input"
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. John Doe"
+            placeholder="e.g. Alex Mercer"
           />
         </div>
 
         <div className="field-group">
-          <label className="field-label">Operative Email</label>
+          <label className="field-label">Player Email</label>
           <input
             className="input"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="john@example.com"
+            placeholder="alex@example.com"
           />
         </div>
 
         <div className="field-group">
-          <label className="field-label">Passcode</label>
+          <label className="field-label">Passcode (8+ chars)</label>
           <input
             className="input"
             type="password"
@@ -76,14 +74,15 @@ function Signup() {
           />
         </div>
 
-        <button className="btn-primary" onClick={handleSignup} disabled={loading}>
-          {loading ? "Registering..." : "Request Clearance"}
+        <button type="submit" className="btn-primary" disabled={loading}>
+          {loading ? "Forging Profile..." : "⚔️ Claim Clearance"}
         </button>
 
         <div className="auth-footer">
-          Already authorized? <Link to="/login">Initialize Login</Link>
+          Already registered? <Link to="/login">Press Start</Link> •{" "}
+          <Link to="/guide">Field Guide</Link>
         </div>
-      </div>
+      </form>
     </div>
   );
 }

@@ -8,16 +8,20 @@ from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Header, Depe
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from db import question_bank_col, knowledge_gaps_col
+from db import question_bank_col, knowledge_gaps_col, call_gemini_with_fallback
 from scraper import generate_embeddings_batch, resolve_knowledge_gaps
 from rag import (
     parse_resume_pdf_bytes,
     generate_rag_interview_package,
-    call_gemini_with_fallback,
 )
 from approve_pending import approve_and_vectorize_pending
 
-ENGINE_SECRET = os.getenv("ENGINE_SECRET", "bossfight_internal_secret")
+ENGINE_SECRET = (os.getenv("ENGINE_SECRET") or "").strip()
+if not ENGINE_SECRET:
+    raise RuntimeError("FATAL: ENGINE_SECRET environment variable is required.")
+
+MAX_PDF_BYTES = 5 * 1024 * 1024
+_batch_approve_lock = asyncio.Lock()
 
 
 def verify_internal_secret(
@@ -36,12 +40,18 @@ app = FastAPI(
     dependencies=[Depends(verify_internal_secret)],
 )
 
+allowed_origins = [
+    o.strip()
+    for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:5000,http://127.0.0.1:5000").split(",")
+    if o.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:5000", "http://127.0.0.1:5000"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=allowed_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "DELETE"],
+    allow_headers=["Content-Type", "X-Engine-Secret"],
 )
 
 
@@ -81,19 +91,19 @@ class BatchInterviewLLMJudgment(BaseModel):
 
 
 class QAInputItem(BaseModel):
-    question: str
-    answer: str
-    category: str = "CS Fundamentals"
-    difficulty: str = "Medium"
+    question: str = Field(..., min_length=1, max_length=2000)
+    answer: str = Field(default="", max_length=12000)
+    category: str = Field(default="CS Fundamentals", max_length=64)
+    difficulty: str = Field(default="Medium", max_length=32)
     gradingRubric: Optional[Dict[str, Any]] = None
 
 
 class GradeInterviewRequest(BaseModel):
-    role: str = "SDE"
-    company: str = "General"
-    experience: str = "0-1 Years"
-    difficulty: str = "Medium"
-    qaPairs: List[QAInputItem]
+    role: str = Field(default="SDE", max_length=100)
+    company: str = Field(default="General", max_length=100)
+    experience: str = Field(default="0-1 Years", max_length=50)
+    difficulty: str = Field(default="Medium", max_length=32)
+    qaPairs: List[QAInputItem] = Field(..., min_length=1, max_length=10)
 
 
 UNANSWERED_SENTINELS = {
@@ -277,8 +287,13 @@ async def evaluate_interview_submission(payload: GradeInterviewRequest) -> Dict[
         traps_hit = [] if unanswered else judgment.get("triggeredTraps", [])
 
         reference_kps = ground_truth_keypoints_per_q[idx]
-        if _is_templated_rubric((item.gradingRubric or {}).get("expectedKeypoints", [])) and len(raw_kp_checks) == len(reference_kps):
-            reference_kps = [k.get("keypoint") or reference_kps[i] for i, k in enumerate(raw_kp_checks)]
+        if _is_templated_rubric((item.gradingRubric or {}).get("expectedKeypoints", [])):
+            kp_by_idx = {
+                k.get("keypointIndex", i): k.get("keypoint")
+                for i, k in enumerate(raw_kp_checks)
+                if isinstance(k.get("keypointIndex", i), int) and k.get("keypoint")
+            }
+            reference_kps = [kp_by_idx.get(i) or reference_kps[i] for i in range(len(reference_kps))]
 
         q_score, aligned_kp_breakdown = align_and_score_question(
             expected_keypoints=reference_kps,
@@ -374,35 +389,43 @@ async def api_generate_interview(
     focusCategories: str = Form("[]"),
     resumeFile: Optional[UploadFile] = File(None),
 ):
+    if not (1 <= numQuestions <= 10):
+        raise HTTPException(status_code=400, detail="numQuestions must be between 1 and 10.")
+
     try:
         extracted_pdf_text = ""
         if resumeFile is not None:
             pdf_bytes = await resumeFile.read()
+            if len(pdf_bytes) > MAX_PDF_BYTES:
+                raise ValueError("Resume PDF exceeds the 5 MB limit.")
             extracted_pdf_text = parse_resume_pdf_bytes(pdf_bytes)
 
-        combined_resume = "\n".join(filter(None, [extracted_pdf_text, resumeText])).strip()
+        combined_resume = "\n".join(filter(None, [extracted_pdf_text, resumeText[:20000]])).strip()
 
         def _parse_json_list(raw: str) -> list:
             try:
                 val = json.loads(raw) if raw else []
-                return val if isinstance(val, list) else []
+                return val[:50] if isinstance(val, list) else []
             except Exception:
                 return []
 
         package = await generate_rag_interview_package(
-            role=role,
-            experience=experience,
-            company=company,
-            difficulty=difficulty,
+            role=role.strip()[:100] or "SDE",
+            experience=experience.strip()[:50] or "0-1 Years",
+            company=company.strip()[:100] or "General",
+            difficulty=difficulty.strip()[:32] or "Medium",
             resume_text=combined_resume,
-            job_description=jobDescription,
+            job_description=jobDescription[:8000],
             num_questions=numQuestions,
-            excluded_ids=_parse_json_list(excludedIds),
-            focus_categories=_parse_json_list(focusCategories),
+            excluded_ids=[str(x) for x in _parse_json_list(excludedIds)],
+            focus_categories=[str(x) for x in _parse_json_list(focusCategories)],
         )
         return {"success": True, **package}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"RAG Interview Generation Failed: {str(e)}")
+        print(f"[ERROR] /generate-interview failed: {type(e).__name__}: {e}")
+        raise HTTPException(status_code=500, detail="RAG interview generation failed.")
 
 
 @app.post("/grade-interview")
@@ -411,7 +434,8 @@ async def api_grade_interview(payload: GradeInterviewRequest):
         report = await evaluate_interview_submission(payload)
         return {"success": True, **report}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Rubric Grading Failed: {str(e)}")
+        print(f"[ERROR] /grade-interview failed: {type(e).__name__}: {e}")
+        raise HTTPException(status_code=500, detail="Rubric grading failed.")
 
 
 @app.get("/admin/rag-queue")
@@ -471,15 +495,22 @@ async def api_reject_question(question_id: str):
 
 @app.post("/admin/approve-pending")
 async def api_approve_pending():
-    await asyncio.to_thread(approve_and_vectorize_pending)
+    if _batch_approve_lock.locked():
+        raise HTTPException(status_code=409, detail="Batch approval is already in progress.")
+    async with _batch_approve_lock:
+        try:
+            await asyncio.to_thread(approve_and_vectorize_pending)
+        except Exception as e:
+            print(f"[ERROR] /admin/approve-pending failed: {type(e).__name__}: {e}")
+            raise HTTPException(status_code=500, detail="Batch approval failed.")
     approved_count = question_bank_col.count_documents({"status": "approved", "embedding.0": {"$exists": True}})
     return {"success": True, "approvedVectorizedQuestions": approved_count}
 
 
 class ResolveGapsRequest(BaseModel):
-    customSkills: Optional[List[str]] = None
-    sourceUrl: Optional[str] = None
-    sourceText: Optional[str] = None
+    customSkills: Optional[List[str]] = Field(default=None, max_length=20)
+    sourceUrl: Optional[str] = Field(default=None, max_length=2000)
+    sourceText: Optional[str] = Field(default=None, max_length=20000)
 
 
 @app.post("/admin/resolve-gaps")
@@ -498,7 +529,8 @@ async def api_resolve_gaps(payload: Optional[ResolveGapsRequest] = None):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Ingestion failed: {str(e)}")
+        print(f"[ERROR] /admin/resolve-gaps failed: {type(e).__name__}: {e}")
+        raise HTTPException(status_code=500, detail="Source ingestion failed.")
 
     pending_count = question_bank_col.count_documents({"status": "pending_review"})
     approved_count = question_bank_col.count_documents({"status": "approved", "embedding.0": {"$exists": True}})
@@ -512,4 +544,10 @@ async def api_resolve_gaps(payload: Optional[ResolveGapsRequest] = None):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    default_host = "0.0.0.0" if os.getenv("RENDER") else "127.0.0.1"
+    uvicorn.run(
+        "main:app",
+        host=os.getenv("HOST", default_host),
+        port=int(os.getenv("PORT", "8000")),
+        reload=os.getenv("UVICORN_RELOAD", "false").lower() == "true",
+    )

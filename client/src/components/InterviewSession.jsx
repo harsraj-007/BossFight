@@ -4,6 +4,8 @@ import QuestionCard from "./QuestionCard";
 import InterviewFeedback from "./InterviewFeedback";
 
 function InterviewSession({
+  role = "SDE",
+  company = "General",
   questions,
   questionBlueprints = [],
   currentQuestion,
@@ -84,50 +86,84 @@ function InterviewSession({
   const answeredCount = questions.filter((_, idx) =>
     Boolean((answers[idx] || "").trim())
   ).length;
-  const progressPercent = Math.round((answeredCount / questions.length) * 100);
+  const bossHpPercent = Math.max(
+    0,
+    Math.round(((questions.length - answeredCount) / questions.length) * 100)
+  );
+  const bossTitle = `${company === "General" ? "SYSTEM" : company.toUpperCase()} • ${(role || "SDE").toUpperCase()}`;
 
   return (
     <div className="panel">
+      {/* BOSS BATTLE HUD */}
+      {!isEvaluated && (
+        <div className="boss-hud">
+          <div className="boss-hud-top">
+            <div className="boss-title-group">
+              <div className="boss-avatar" style={{ width: "40px", height: "40px", fontSize: "18px" }}>
+                {sessionDifficulty === "Hard" ? "🐉" : sessionDifficulty === "Easy" ? "🛡️" : "⚔️"}
+              </div>
+              <div>
+                <div className="boss-label">BOSS: {bossTitle}</div>
+                <div className="boss-meta">
+                  {sessionDifficulty.toUpperCase()} TIER • STAGE {currentQuestion + 1} OF{" "}
+                  {questions.length}
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className="pill-btn"
+                style={{ padding: "6px 12px", fontSize: "11px" }}
+                onClick={() => setCameraEnabled((prev) => !prev)}
+              >
+                {cameraEnabled ? "📷 Cam: ON" : "📷 Cam: OFF"}
+              </button>
+              <Timer
+                key={durationSeconds}
+                initialTime={durationSeconds}
+                onTimeUp={submitInterview}
+              />
+            </div>
+          </div>
+
+          <div className="hp-meta-row">
+            <span>BOSS SHIELD HP</span>
+            <span>
+              {bossHpPercent === 0
+                ? "SHIELD BROKEN — READY TO SUBMIT"
+                : `${bossHpPercent}% (${questions.length - answeredCount} Stages Left)`}
+            </span>
+          </div>
+          <div className="hp-bar-track">
+            <div
+              className={`hp-bar-fill ${bossHpPercent === 0 ? "victory-ready" : ""}`}
+              style={{ width: `${bossHpPercent === 0 ? 100 : bossHpPercent}%` }}
+            />
+          </div>
+        </div>
+      )}
+
       <div className="arena-header">
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "10px",
-            flexWrap: "wrap",
-          }}
-        >
+        <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
           <span className="arena-badge">
             {isEvaluated
-              ? "Evaluation Report"
-              : `Question ${currentQuestion + 1} of ${questions.length}`}
+              ? "🏆 Battle Report"
+              : `Stage ${String(currentQuestion + 1).padStart(2, "0")} / ${String(questions.length).padStart(2, "0")}`}
           </span>
 
           {!isEvaluated && currentMeta.category && (
-            <span
-              className="arena-badge"
-              style={{
-                color: "var(--text-main)",
-                background: "var(--bg-input)",
-              }}
-            >
+            <span className="arena-badge arena-badge-accent">
               {currentMeta.category} • {currentMeta.difficulty || "Medium"}
             </span>
           )}
         </div>
 
         {!isEvaluated && (
-          <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-            <button
-              type="button"
-              className="pill-btn"
-              style={{ padding: "6px 12px", fontSize: "11px" }}
-              onClick={() => setCameraEnabled((prev) => !prev)}
-            >
-              {cameraEnabled ? "📷 Self-View: ON" : "📷 Self-View: OFF"}
-            </button>
-            <Timer initialTime={durationSeconds} onTimeUp={submitInterview} />
-          </div>
+          <span className="panel-subtitle">
+            {answeredCount}/{questions.length} STRIKES LOCKED
+          </span>
         )}
       </div>
 
@@ -135,10 +171,10 @@ function InterviewSession({
         <div
           className="admin-card"
           style={{
-            marginBottom: "20px",
+            marginBottom: "18px",
             padding: "10px 14px",
             fontSize: "12px",
-            color: "var(--warning)",
+            color: "var(--gold-bright)",
             borderColor: "rgba(245, 158, 11, 0.35)",
           }}
         >
@@ -148,52 +184,14 @@ function InterviewSession({
 
       {!isEvaluated && (
         <>
-          {/* ROUND PROGRESS BAR */}
-          <div style={{ marginBottom: "20px" }}>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                fontSize: "11px",
-                color: "var(--text-muted)",
-                textTransform: "uppercase",
-                letterSpacing: "0.08em",
-                marginBottom: "6px",
-              }}
-            >
-              <span>Round Completion</span>
-              <span>
-                {answeredCount}/{questions.length} Answered ({progressPercent}%)
-              </span>
-            </div>
-            <div
-              style={{
-                width: "100%",
-                height: "4px",
-                background: "var(--border)",
-                borderRadius: "2px",
-                overflow: "hidden",
-              }}
-            >
-              <div
-                style={{
-                  width: `${progressPercent}%`,
-                  height: "100%",
-                  background: "var(--success)",
-                  transition: "width 0.3s ease",
-                }}
-              />
-            </div>
-          </div>
-
-          {/* QUESTION NAVIGATOR PILLS + SELF-VIEW CAMERA */}
+          {/* STAGE PILLS + SELF-VIEW CAMERA */}
           <div
             style={{
               display: "flex",
               justifyContent: "space-between",
               alignItems: "flex-start",
               gap: "20px",
-              marginBottom: "24px",
+              marginBottom: "20px",
               flexWrap: "wrap",
             }}
           >
@@ -205,14 +203,12 @@ function InterviewSession({
                   <button
                     key={idx}
                     type="button"
-                    className={`pill-btn ${isCurrent ? "active" : ""}`}
-                    style={{
-                      padding: "6px 14px",
-                      borderColor: isAnswered ? "var(--success)" : undefined,
-                    }}
+                    className={`pill-btn stage-pill ${isCurrent ? "active" : ""} ${
+                      isAnswered ? "answered" : ""
+                    }`}
                     onClick={() => setCurrentQuestion(idx)}
                   >
-                    Q{idx + 1} {isAnswered ? "✓" : ""}
+                    S{idx + 1} {isAnswered ? "✓" : ""}
                   </button>
                 );
               })}
@@ -222,11 +218,11 @@ function InterviewSession({
               <div
                 style={{
                   position: "relative",
-                  width: "180px",
-                  height: "112px",
-                  borderRadius: "8px",
+                  width: "168px",
+                  height: "104px",
+                  borderRadius: "6px",
                   overflow: "hidden",
-                  border: "1px solid var(--border-focus)",
+                  border: "1px solid var(--border-bright)",
                   background: "#000",
                   flexShrink: 0,
                 }}
@@ -248,16 +244,17 @@ function InterviewSession({
                     position: "absolute",
                     bottom: "6px",
                     left: "8px",
-                    fontSize: "10px",
-                    fontWeight: "600",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "9px",
+                    fontWeight: "700",
                     color: "#fff",
-                    background: "rgba(0, 0, 0, 0.65)",
+                    background: "rgba(0, 0, 0, 0.72)",
                     padding: "2px 6px",
-                    borderRadius: "4px",
-                    letterSpacing: "0.05em",
+                    borderRadius: "3px",
+                    letterSpacing: "0.06em",
                   }}
                 >
-                  SELF-VIEW
+                  PLAYER CAM
                 </span>
               </div>
             )}
@@ -283,9 +280,9 @@ function InterviewSession({
                 setCurrentQuestion((prev) => Math.max(0, prev - 1))
               }
               disabled={currentQuestion === 0}
-              style={{ opacity: currentQuestion === 0 ? 0.3 : 1 }}
+              style={{ opacity: currentQuestion === 0 ? 0.35 : 1 }}
             >
-              ← Previous
+              ← Prev Stage
             </button>
 
             {currentQuestion < questions.length - 1 ? (
@@ -293,16 +290,16 @@ function InterviewSession({
                 className="btn-secondary"
                 onClick={() => setCurrentQuestion(currentQuestion + 1)}
               >
-                Next →
+                Next Stage →
               </button>
             ) : (
               <button
                 className="btn-primary"
-                style={{ maxWidth: "200px" }}
+                style={{ maxWidth: "260px" }}
                 onClick={submitInterview}
                 disabled={loading}
               >
-                {loading ? "Evaluating..." : "Submit Match"}
+                {loading ? "Grading Combat..." : "⚔️ Deliver Final Blow"}
               </button>
             )}
           </div>

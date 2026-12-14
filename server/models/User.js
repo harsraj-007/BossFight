@@ -32,6 +32,27 @@ const userSchema = new mongoose.Schema(
             type: Date,
             default: null,
         },
+        // Default true so legacy accounts remain accessible; signup sets false explicitly
+        isVerified: {
+            type: Boolean,
+            default: true,
+        },
+        verificationTokenHash: {
+            type: String,
+            default: null,
+        },
+        verificationExpiresAt: {
+            type: Date,
+            default: null,
+        },
+        resetTokenHash: {
+            type: String,
+            default: null,
+        },
+        resetExpiresAt: {
+            type: Date,
+            default: null,
+        },
     },
     { timestamps: true }
 );

@@ -9,10 +9,6 @@ function Timer({ initialTime, onTimeUp }) {
   }, [onTimeUp]);
 
   useEffect(() => {
-    setTimeLeft(initialTime);
-  }, [initialTime]);
-
-  useEffect(() => {
     const timer = setInterval(() => {
       setTimeLeft((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
@@ -27,10 +23,11 @@ function Timer({ initialTime, onTimeUp }) {
 
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
+  const isCritical = timeLeft <= 120;
 
   return (
-    <div className="timer-hud">
-      {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
+    <div className={`timer-hud ${isCritical ? "timer-critical" : ""}`}>
+      ⏱ {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
     </div>
   );
 }

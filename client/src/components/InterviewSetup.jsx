@@ -8,25 +8,29 @@ const ALL_CATEGORIES = [
 
 const QUICK_PACKS = [
   {
-    label: "🧠 AI / GenAI Engineer",
+    label: "🧠 AI / GenAI Architect",
+    sub: "AI / GenAI + Backend • Medium",
     role: "AI Engineer",
     difficulty: "Medium",
     categories: ["AI / GenAI", "Backend/Frontend"],
   },
   {
-    label: "⚡ SDE / DSA Round",
+    label: "⚡ SDE / DSA Gauntlet",
+    sub: "DSA + Core CS • Medium",
     role: "Software Development Engineer",
     difficulty: "Medium",
     categories: ["DSA", "CS Fundamentals"],
   },
   {
-    label: "🏗️ System Design & Backend",
+    label: "🏗️ System Design Titan",
+    sub: "System Design + Backend • Hard",
     role: "Backend Engineer",
     difficulty: "Hard",
     categories: ["System Design", "Backend/Frontend"],
   },
   {
     label: "💻 Core CS Warm-Up",
+    sub: "Core CS + DSA • Easy",
     role: "SDE",
     difficulty: "Easy",
     categories: ["CS Fundamentals", "DSA"],
@@ -36,15 +40,21 @@ const QUICK_PACKS = [
 const DIFFICULTY_META = {
   Easy: {
     duration: "15 Mins",
+    tier: "Apprentice Tier",
     persona: "SDE-1 Bar • Core Concepts & Foundations",
+    icon: "🛡️",
   },
   Medium: {
     duration: "20 Mins",
+    tier: "Veteran Tier",
     persona: "Senior Bar • Internal Mechanisms & Trade-offs",
+    icon: "⚔️",
   },
   Hard: {
     duration: "25 Mins",
+    tier: "Nightmare Tier",
     persona: "Principal Bar • Production Scale & Failure Modes",
+    icon: "🐉",
   },
 };
 
@@ -93,22 +103,17 @@ function InterviewSetup({
 
   return (
     <div className="split-grid">
-      {/* LEFT PANEL: Core Interview Parameters */}
+      {/* LEFT PANEL: Boss Selection & Arena Parameters */}
       <div className="panel">
         <div className="panel-header">
-          <h2 className="panel-title">01 / Target Parameters</h2>
+          <h2 className="panel-title">01 / Select Encounter</h2>
+          <span className="panel-subtitle">5-STAGE GAUNTLET</span>
         </div>
 
-        {/* 1-CLICK QUICK LOADOUT PACKS */}
+        {/* 1-CLICK QUICK BOSS PRESETS */}
         <div className="field-group">
-          <label className="field-label">Quick-Start Interview Packs</label>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: "8px",
-            }}
-          >
+          <label className="field-label">Quick Boss Presets</label>
+          <div className="pack-grid">
             {QUICK_PACKS.map((pack) => {
               const isSelected =
                 role === pack.role && difficulty === pack.difficulty;
@@ -116,11 +121,11 @@ function InterviewSetup({
                 <button
                   key={pack.label}
                   type="button"
-                  className={`pill-btn ${isSelected ? "active" : ""}`}
-                  style={{ textAlign: "left", padding: "10px 12px" }}
+                  className={`pill-btn pack-btn ${isSelected ? "active" : ""}`}
                   onClick={() => applyQuickPack(pack)}
                 >
-                  {pack.label}
+                  <span>{pack.label}</span>
+                  <span className="pack-sub">{pack.sub}</span>
                 </button>
               );
             })}
@@ -140,7 +145,7 @@ function InterviewSetup({
           </div>
 
           <div className="field-group">
-            <label className="field-label">Target Company (Optional)</label>
+            <label className="field-label">Boss Arena (Company)</label>
             <select
               className="select"
               value={company}
@@ -157,7 +162,7 @@ function InterviewSetup({
 
         <div className="field-row">
           <div className="field-group">
-            <label className="field-label">Experience</label>
+            <label className="field-label">Player Level (Experience)</label>
             <select
               className="select"
               value={experience}
@@ -171,7 +176,7 @@ function InterviewSetup({
           </div>
 
           <div className="field-group">
-            <label className="field-label">Difficulty Bar</label>
+            <label className="field-label">Difficulty Mode</label>
             <div className="pill-group">
               {["Easy", "Medium", "Hard"].map((level) => (
                 <button
@@ -184,15 +189,15 @@ function InterviewSetup({
                 </button>
               ))}
             </div>
-            <span className="file-hint" style={{ marginTop: "6px" }}>
-              {activeDiffMeta.duration} • {activeDiffMeta.persona}
+            <span className="file-hint">
+              {activeDiffMeta.tier} • {activeDiffMeta.persona}
             </span>
           </div>
         </div>
 
         <div className="field-group">
           <label className="field-label">
-            Topic Focus Filter (Optional — Live Question Bank Counts)
+            Skill Domains (Optional — Live Bank)
           </label>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
             {ALL_CATEGORIES.map((cat) => {
@@ -207,7 +212,7 @@ function InterviewSetup({
                   className={`pill-btn ${active ? "active" : ""}`}
                   style={{
                     width: "auto",
-                    padding: "8px 14px",
+                    padding: "8px 12px",
                     opacity: isThin ? 0.4 : 1,
                     cursor: isThin ? "not-allowed" : "pointer",
                   }}
@@ -227,7 +232,7 @@ function InterviewSetup({
         </div>
 
         <div className="field-group" style={{ marginBottom: 0 }}>
-          <label className="field-label">Job Description (Optional)</label>
+          <label className="field-label">Quest Brief / Job Description (Optional)</label>
           <textarea
             className="textarea"
             placeholder="Paste key requirements or tech stack from the JD..."
@@ -237,14 +242,28 @@ function InterviewSetup({
         </div>
       </div>
 
-      {/* RIGHT PANEL: Resume Upload & Launch */}
+      {/* RIGHT PANEL: Loadout, Boss Preview & Launch */}
       <div className="panel">
         <div className="panel-header">
-          <h2 className="panel-title">02 / Candidate Context</h2>
+          <h2 className="panel-title">02 / Player Loadout</h2>
+          <span className="panel-subtitle">READY CHECK</span>
+        </div>
+
+        <div className="boss-preview">
+          <div className="boss-avatar">{activeDiffMeta.icon}</div>
+          <div>
+            <div className="boss-preview-title">
+              {company === "General" ? "SYSTEM" : company.toUpperCase()} •{" "}
+              {(role || "SDE").toUpperCase()}
+            </div>
+            <div className="boss-preview-sub">
+              {difficulty} Mode • {activeDiffMeta.duration} • 5 Questions
+            </div>
+          </div>
         </div>
 
         <div className="field-group">
-          <label className="field-label">Resume Document (PDF)</label>
+          <label className="field-label">Character Sheet (Resume PDF)</label>
           <input
             className="file-input"
             type="file"
@@ -253,24 +272,24 @@ function InterviewSetup({
           />
           <span className="file-hint">
             {resumeFile
-              ? `Loaded: ${resumeFile.name}`
-              : "No PDF selected — using Role & JD signals only."}
+              ? `Equipped: ${resumeFile.name}`
+              : "Optional — using Role & Quest Brief signals if omitted."}
           </span>
         </div>
 
         <div className="match-telemetry">
           <div className="telemetry-row">
-            <span>Format</span>
-            <strong>5 Questions • {activeDiffMeta.duration}</strong>
+            <span>Battle Format</span>
+            <strong>5 Stages • {activeDiffMeta.duration}</strong>
           </div>
           {bankStats?.approvedCount > 0 && (
             <div className="telemetry-row">
-              <span>Live Question Bank</span>
-              <strong>{bankStats.approvedCount} Vectorized Questions</strong>
+              <span>Arena Bank</span>
+              <strong>{bankStats.approvedCount} Vectorized Trials</strong>
             </div>
           )}
           <div className="telemetry-row">
-            <span>Retrieval Engine</span>
+            <span>Matchmaker</span>
             <strong>
               {focusCategories.length > 0
                 ? focusCategories.join(" + ")
@@ -278,8 +297,8 @@ function InterviewSetup({
             </strong>
           </div>
           <div className="telemetry-row">
-            <span>Entry Cost</span>
-            <strong>10 Credits</strong>
+            <span>Entry Fee</span>
+            <strong style={{ color: "var(--gold-bright)" }}>10 ⚡ Credits</strong>
           </div>
         </div>
 
@@ -289,16 +308,16 @@ function InterviewSetup({
           disabled={loading || isOutOfCredits}
         >
           {loading
-            ? "Assembling Arena..."
+            ? "Summoning Boss..."
             : isOutOfCredits
-            ? "Insufficient Credits"
-            : "Start Interview"}
+            ? "Out of Credits"
+            : "⚔️ Enter Boss Fight"}
         </button>
 
         {isOutOfCredits && (
-          <div style={{ marginTop: "16px", textAlign: "center" }}>
+          <div style={{ marginTop: "14px", textAlign: "center" }}>
             <p className="error-banner" style={{ marginBottom: "10px" }}>
-              Minimum 10 credits required to initialize an interview.
+              Minimum 10 credits required to challenge a boss.
             </p>
             <button
               type="button"
@@ -308,7 +327,7 @@ function InterviewSetup({
               onClick={requestCredits}
             >
               {creditRequestPending
-                ? "⏳ Credit Request Pending Admin Approval"
+                ? "⏳ Recharge Request Pending Admin"
                 : "⚡ Request +30 Credits from Admin"}
             </button>
           </div>

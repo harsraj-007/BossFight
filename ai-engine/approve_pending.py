@@ -15,7 +15,7 @@ def approve_and_vectorize_pending(batch_size: int = 20):
             {
                 "$or": [
                     {"status": "pending_review"},
-                    {"embedding": {"$size": 0}},
+                    {"status": "approved", "embedding": {"$size": 0}},
                 ]
             }
         )
@@ -43,11 +43,14 @@ def approve_and_vectorize_pending(batch_size: int = 20):
                 embeddings = generate_embeddings_batch(texts_to_embed)
                 break
             except Exception as e:
-                if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
+                if ("429" in str(e) or "RESOURCE_EXHAUSTED" in str(e)) and attempt < 2:
                     print("   ⏳ Hit 100 items/min embedding rate limit. Sleeping 35s to reset window...")
                     time.sleep(35)
                 else:
                     raise e
+
+        if len(embeddings) != len(batch):
+            raise RuntimeError("Embedding generation failed or returned mismatched vector count.")
 
         bulk_ops = []
         for doc, emb in zip(batch, embeddings):

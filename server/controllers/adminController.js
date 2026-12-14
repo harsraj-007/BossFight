@@ -1,13 +1,17 @@
 const axios = require("axios");
+const mongoose = require("mongoose");
 const User = require("../models/User");
+const { recordTransaction } = require("../services/creditService");
+const { FASTAPI_URL, ENGINE_SECRET } = require("../config/env");
 
-const FASTAPI_URL = process.env.FASTAPI_URL || "http://127.0.0.1:8000";
-const ENGINE_SECRET = process.env.ENGINE_SECRET || "bossfight_internal_secret";
 const engineHeaders = { "X-Engine-Secret": ENGINE_SECRET };
 
 function forwardEngineError(res, error, fallbackMessage) {
     const status = error.response?.status || 500;
-    const detail = error.response?.data?.detail || error.response?.data?.error;
+    const isClientError = status >= 400 && status < 500;
+    const detail = isClientError
+        ? error.response?.data?.detail || error.response?.data?.error
+        : null;
     res.status(status).json({ error: detail || fallbackMessage });
 }
 
@@ -25,15 +29,23 @@ const getAllUsers = async (req, res) => {
 
 const grantUserCredits = async (req, res) => {
     try {
-        const { targetUserId, amount } = req.body;
+        const { targetUserId, amount } = req.body || {};
         const parsedAmount = Number(amount);
 
-        if (!targetUserId || Number.isNaN(parsedAmount) || parsedAmount === 0) {
-            return res.status(400).json({ error: "Valid targetUserId and non-zero amount required" });
+        if (!mongoose.isValidObjectId(targetUserId)) {
+            return res.status(400).json({ error: "Valid targetUserId is required" });
+        }
+        if (!Number.isInteger(parsedAmount) || parsedAmount === 0 || Math.abs(parsedAmount) > 10000) {
+            return res.status(400).json({ error: "Amount must be a non-zero integer within +/-10000" });
+        }
+
+        const filter = { _id: targetUserId };
+        if (parsedAmount < 0) {
+            filter.credits = { $gte: Math.abs(parsedAmount) };
         }
 
         const updatedUser = await User.findOneAndUpdate(
-            { _id: targetUserId },
+            filter,
             {
                 $inc: { credits: parsedAmount },
                 $set: { creditRequestPending: false, creditRequestAt: null }
@@ -42,8 +54,21 @@ const grantUserCredits = async (req, res) => {
         ).select("-password");
 
         if (!updatedUser) {
+            if (parsedAmount < 0) {
+                const exists = await User.exists({ _id: targetUserId });
+                if (exists) {
+                    return res.status(400).json({ error: "Cannot deduct more credits than user currently holds" });
+                }
+            }
             return res.status(404).json({ error: "User not found" });
         }
+
+        await recordTransaction({
+            userId: targetUserId,
+            amount: parsedAmount,
+            type: "admin_grant",
+            description: `Admin credit adjustment (${parsedAmount > 0 ? "+" : ""}${parsedAmount})`,
+        }).catch(() => {});
 
         res.json({
             message: `Successfully updated credits by ${parsedAmount}`,
@@ -71,6 +96,9 @@ const getRagQueue = async (req, res) => {
 const approveSingleQuestion = async (req, res) => {
     try {
         const { id } = req.params;
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({ error: "Invalid question ID" });
+        }
         const response = await axios.post(
             `${FASTAPI_URL}/admin/approve-question/${id}`,
             {},
@@ -100,6 +128,9 @@ const approveAllPendingQuestions = async (req, res) => {
 const rejectQuestion = async (req, res) => {
     try {
         const { id } = req.params;
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({ error: "Invalid question ID" });
+        }
         const response = await axios.delete(
             `${FASTAPI_URL}/admin/reject-question/${id}`,
             { headers: engineHeaders, timeout: 10000 }
@@ -113,9 +144,25 @@ const rejectQuestion = async (req, res) => {
 
 const resolveGaps = async (req, res) => {
     try {
+        const { customSkills, sourceUrl, sourceText } = req.body || {};
+
+        if (customSkills != null && (!Array.isArray(customSkills) || customSkills.length > 20)) {
+            return res.status(400).json({ error: "customSkills must be an array of at most 20 items" });
+        }
+        if (sourceUrl != null && (typeof sourceUrl !== "string" || sourceUrl.length > 2000)) {
+            return res.status(400).json({ error: "sourceUrl must be a string under 2000 characters" });
+        }
+        if (sourceText != null && (typeof sourceText !== "string" || sourceText.length > 20000)) {
+            return res.status(400).json({ error: "sourceText must be a string under 20000 characters" });
+        }
+
         const response = await axios.post(
             `${FASTAPI_URL}/admin/resolve-gaps`,
-            req.body || {},
+            {
+                customSkills: customSkills || null,
+                sourceUrl: sourceUrl || null,
+                sourceText: sourceText || null,
+            },
             { headers: engineHeaders, timeout: 90000 }
         );
         res.json(response.data);
