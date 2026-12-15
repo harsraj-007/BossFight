@@ -3,6 +3,8 @@ import { api } from "../services/api";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../contexts/ToastContext";
 import InterviewFeedback from "../components/InterviewFeedback";
+import Navbar from "../components/Navbar";
+import { IconBolt, IconRefresh, IconSword } from "../components/Icons";
 
 function History() {
   const [history, setHistory] = useState([]);
@@ -47,28 +49,15 @@ function History() {
   };
 
   const getScoreBadge = (score) => {
-    if (score >= 80) return { label: `🏆 ${score}/100`, color: "var(--success)" };
-    if (score >= 60) return { label: `⚔️ ${score}/100`, color: "var(--gold-bright)" };
-    if (score >= 40) return { label: `🛡️ ${score}/100`, color: "var(--warning)" };
-    return { label: `💀 ${score}/100`, color: "var(--danger)" };
+    if (score >= 80) return { label: `S-RANK • ${score}/100`, color: "var(--success)" };
+    if (score >= 60) return { label: `A-RANK • ${score}/100`, color: "var(--gold-bright)" };
+    if (score >= 40) return { label: `B-RANK • ${score}/100`, color: "var(--warning)" };
+    return { label: `DEFEATED • ${score}/100`, color: "var(--danger)" };
   };
 
   return (
     <div className="app-shell">
-      <header className="top-nav">
-        <div className="brand" onClick={() => navigate("/dashboard")}>
-          <span className="brand-emblem">⚔️</span>
-          <div className="brand-text">
-            <span className="brand-name">BOSSFIGHT</span>
-            <span className="brand-tag">Battle Log</span>
-          </div>
-        </div>
-        <nav className="nav-actions">
-          <button className="nav-btn" onClick={() => navigate("/dashboard")}>
-            ← Back to Arena
-          </button>
-        </nav>
-      </header>
+      <Navbar tag="Battle Log" />
 
       {history.length === 0 ? (
         <div className="panel" style={{ textAlign: "center", padding: "48px 24px" }}>
@@ -79,11 +68,12 @@ function History() {
             Enter your first boss fight to unlock combat scorecards and rematch history.
           </p>
           <button
-            className="btn-primary"
+            className="btn-primary icon-inline"
             style={{ maxWidth: "260px" }}
             onClick={() => navigate("/dashboard")}
           >
-            ⚔️ Start First Fight
+            <IconSword size={14} />
+            <span>Start First Fight</span>
           </button>
         </div>
       ) : (
@@ -113,7 +103,7 @@ function History() {
                           style={{
                             fontFamily: "var(--font-mono)",
                             color: badge.color,
-                            fontSize: "13px",
+                            fontSize: "12px",
                             marginLeft: "8px",
                           }}
                         >
@@ -130,11 +120,20 @@ function History() {
                     </div>
                   </div>
                   <button
-                    className="btn-secondary"
+                    className="btn-secondary icon-inline"
                     onClick={() => handleRetake(item._id)}
                     disabled={loadingId === item._id}
                   >
-                    {loadingId === item._id ? "Loading..." : "🔁 Rematch (10⚡)"}
+                    <IconRefresh size={13} />
+                    <span>
+                      {loadingId === item._id ? "Loading..." : "Rematch (10"}
+                    </span>
+                    {loadingId !== item._id && (
+                      <span className="icon-inline" style={{ gap: "2px" }}>
+                        <IconBolt size={11} />
+                        <span>)</span>
+                      </span>
+                    )}
                   </button>
                 </div>
 

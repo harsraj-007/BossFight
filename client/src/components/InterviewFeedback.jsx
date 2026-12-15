@@ -1,4 +1,12 @@
 import ReactMarkdown from "react-markdown";
+import {
+  IconAlert,
+  IconCrown,
+  IconDownload,
+  IconShield,
+  IconSword,
+  IconTarget,
+} from "./Icons";
 
 function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
   if (!feedback && !report) return null;
@@ -36,32 +44,37 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
       if (score >= 80) {
         return {
           cls: "rank-s",
-          stamp: "🏆 S-RANK • BOSS DEFEATED",
+          stamp: "S-RANK • BOSS DEFEATED",
           color: "var(--success)",
+          Icon: IconCrown,
         };
       }
       if (score >= 60) {
         return {
           cls: "rank-a",
-          stamp: "⚔️ A-RANK • VICTORY CLEAR",
+          stamp: "A-RANK • VICTORY CLEAR",
           color: "var(--gold-bright)",
+          Icon: IconSword,
         };
       }
       if (score >= 40) {
         return {
           cls: "rank-a",
-          stamp: "🛡️ B-RANK • SURVIVED ENCOUNTER",
+          stamp: "B-RANK • SURVIVED ENCOUNTER",
           color: "var(--warning)",
+          Icon: IconShield,
         };
       }
       return {
         cls: "rank-f",
-        stamp: "💀 DEFEATED • TRAIN & REMATCH",
+        stamp: "DEFEATED • TRAIN & REMATCH",
         color: "var(--danger)",
+        Icon: IconAlert,
       };
     };
 
     const rank = getRankInfo(report.overallScore ?? 0);
+    const RankIcon = rank.Icon;
 
     const statusBadge = (status) => {
       if (status === "hit")
@@ -76,8 +89,9 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
         {/* BATTLE RESULT BANNER */}
         <div className={`battle-banner ${rank.cls}`}>
           <div>
-            <div className="rank-stamp" style={{ color: rank.color }}>
-              {rank.stamp}
+            <div className="rank-stamp icon-inline" style={{ color: rank.color }}>
+              <RankIcon size={15} />
+              <span>{rank.stamp}</span>
             </div>
             <div
               style={{
@@ -120,14 +134,16 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
             {onPracticeWeakAreas && weakCategories.length > 0 && (
               <button
-                className="pill-btn active"
+                className="pill-btn active icon-inline"
                 onClick={() => onPracticeWeakAreas(weakCategories)}
               >
-                🎯 Train Weak Areas ({weakCategories.join(", ")})
+                <IconTarget size={13} />
+                <span>Train Weak Areas ({weakCategories.join(", ")})</span>
               </button>
             )}
-            <button className="btn-secondary" onClick={downloadReport}>
-              📥 Export Log (.md)
+            <button className="btn-secondary icon-inline" onClick={downloadReport}>
+              <IconDownload size={13} />
+              <span>Export Log (.md)</span>
             </button>
           </div>
         </div>
@@ -442,14 +458,18 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
 
               {qEval.triggeredTraps?.length > 0 && (
                 <div
+                  className="icon-inline"
                   style={{
                     fontSize: "12px",
                     color: "var(--danger)",
                     marginBottom: "8px",
                   }}
                 >
-                  <strong>⚠️ Trap Triggered (-15 pts):</strong>{" "}
-                  {qEval.triggeredTraps.join(" | ")}
+                  <IconAlert size={13} />
+                  <span>
+                    <strong>Trap Triggered (-15 pts):</strong>{" "}
+                    {qEval.triggeredTraps.join(" | ")}
+                  </span>
                 </div>
               )}
 
@@ -498,7 +518,6 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
     );
   }
 
-  // Fallback for legacy markdown reports
   return (
     <div style={{ marginTop: "24px" }}>
       <div
@@ -512,8 +531,9 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
         <h3 className="panel-title" style={{ margin: 0 }}>
           Battle Report
         </h3>
-        <button className="btn-secondary" onClick={downloadReport}>
-          📥 Export Log (.md)
+        <button className="btn-secondary icon-inline" onClick={downloadReport}>
+          <IconDownload size={13} />
+          <span>Export Log (.md)</span>
         </button>
       </div>
       <div className="markdown-body">

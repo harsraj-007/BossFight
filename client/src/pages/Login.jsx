@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { api } from "../services/api";
 import { useToast } from "../contexts/ToastContext";
+import { BrandLogo, IconLock, IconMail, IconSword } from "../components/Icons";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -73,8 +74,14 @@ function Login() {
         onSubmit={forgotMode ? handleForgotPassword : handleLogin}
       >
         <div className="auth-hero">
-          <span className="auth-kicker">
-            {forgotMode ? "🔐 Recovery Terminal" : "⚔️ Insert Coin • Player Gate"}
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: "14px" }}>
+            <span className="brand-emblem" style={{ width: "44px", height: "44px" }}>
+              <BrandLogo size={24} />
+            </span>
+          </div>
+          <span className="auth-kicker icon-inline">
+            {forgotMode ? <IconLock size={12} /> : <IconSword size={12} />}
+            <span>{forgotMode ? "Recovery Terminal" : "Player Gate • Insert Coin"}</span>
           </span>
           <h1 className="auth-heading">BOSSFIGHT</h1>
           <p className="auth-sub">
@@ -108,23 +115,27 @@ function Login() {
           </div>
         )}
 
-        <button type="submit" className="btn-primary" disabled={loading}>
-          {loading
-            ? "Processing..."
-            : forgotMode
-            ? "📧 Send Reset Link"
-            : "▶ Press Start"}
+        <button type="submit" className="btn-primary icon-inline" disabled={loading}>
+          {forgotMode ? <IconMail size={14} /> : <IconSword size={14} />}
+          <span>
+            {loading
+              ? "Processing..."
+              : forgotMode
+              ? "Send Reset Link"
+              : "Press Start"}
+          </span>
         </button>
 
         {needsVerification && (
           <button
             type="button"
-            className="btn-secondary"
+            className="btn-secondary icon-inline"
             style={{ width: "100%", marginTop: "12px" }}
             disabled={loading}
             onClick={handleResendVerification}
           >
-            📧 Resend Verification Email
+            <IconMail size={14} />
+            <span>Resend Verification Email</span>
           </button>
         )}
 

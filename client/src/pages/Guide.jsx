@@ -1,46 +1,9 @@
-import { useNavigate } from "react-router-dom";
-import { getToken } from "../services/api";
+import Navbar from "../components/Navbar";
 
 function Guide() {
-  const navigate = useNavigate();
-  const isAuthenticated = Boolean(getToken());
-
   return (
     <div className="app-shell">
-      <header className="top-nav">
-        <div
-          className="brand"
-          onClick={() => navigate(isAuthenticated ? "/dashboard" : "/login")}
-        >
-          <span className="brand-emblem">⚔️</span>
-          <div className="brand-text">
-            <span className="brand-name">BOSSFIGHT</span>
-            <span className="brand-tag">Field Manual</span>
-          </div>
-        </div>
-
-        <nav className="nav-actions">
-          {isAuthenticated ? (
-            <>
-              <button className="nav-btn" onClick={() => navigate("/profile")}>
-                Profile
-              </button>
-              <button className="nav-btn" onClick={() => navigate("/dashboard")}>
-                ← Return to Arena
-              </button>
-            </>
-          ) : (
-            <>
-              <button className="nav-btn" onClick={() => navigate("/signup")}>
-                Sign Up
-              </button>
-              <button className="nav-btn" onClick={() => navigate("/login")}>
-                ▶ Press Start
-              </button>
-            </>
-          )}
-        </nav>
-      </header>
+      <Navbar tag="Field Manual" />
 
       {/* HERO */}
       <div className="panel" style={{ marginBottom: "24px" }}>
@@ -156,7 +119,7 @@ function Guide() {
           <div className="admin-card" style={{ marginBottom: 0 }}>
             <strong style={{ color: "var(--gold-bright)" }}>Atomic Credits &amp; Saga</strong>
             <p style={{ margin: "6px 0 0", color: "var(--text-muted)" }}>
-              Every fight costs <strong>10 ⚡ Credits</strong> deducted via an atomic{" "}
+              Every fight costs <strong>10 Credits</strong> deducted via an atomic{" "}
               <code>$gte + $inc</code> MongoDB update to prevent race conditions, with automatic
               compensating refunds if AI generation fails.
             </p>

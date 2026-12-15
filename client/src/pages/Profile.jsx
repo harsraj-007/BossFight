@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { api } from "../services/api";
 import { useToast } from "../contexts/ToastContext";
+import Navbar from "../components/Navbar";
+import { IconBolt, IconInfo } from "../components/Icons";
 
 const createIdempotencyKey = () => {
   if (typeof crypto !== "undefined" && crypto.randomUUID) {
@@ -31,7 +32,6 @@ function Profile() {
   const [savingName, setSavingName] = useState(false);
   const [savingPass, setSavingPass] = useState(false);
 
-  const navigate = useNavigate();
   const { showToast } = useToast();
 
   const refreshProfile = async () => {
@@ -168,27 +168,11 @@ function Profile() {
 
   return (
     <div className="app-shell">
-      <header className="top-nav">
-        <div className="brand" onClick={() => navigate("/dashboard")}>
-          <span className="brand-emblem">⚔️</span>
-          <div className="brand-text">
-            <span className="brand-name">BOSSFIGHT</span>
-            <span className="brand-tag">Character Sheet</span>
-          </div>
-        </div>
-        <nav className="nav-actions">
-          {user && <span className="credit-badge">⚡ {user.credits} Credits</span>}
-          <button className="nav-btn" onClick={() => navigate("/guide")}>
-            Field Guide
-          </button>
-          <button className="nav-btn" onClick={() => navigate("/history")}>
-            Battle Log
-          </button>
-          <button className="nav-btn" onClick={() => navigate("/dashboard")}>
-            ← Arena
-          </button>
-        </nav>
-      </header>
+      <Navbar
+        tag="Character Sheet"
+        credits={user ? user.credits : null}
+        userRole={user?.role || "user"}
+      />
 
       {!profile ? (
         <div className="panel" style={{ textAlign: "center", padding: "48px" }}>
@@ -316,17 +300,22 @@ function Profile() {
 
               {!gatewayConfigured && (
                 <div
-                  className="admin-card"
+                  className="admin-card icon-inline"
                   style={{
                     fontSize: "12px",
                     color: "var(--gold-bright)",
                     borderColor: "rgba(245, 158, 11, 0.35)",
                     marginBottom: "14px",
+                    width: "100%",
+                    justifyContent: "flex-start",
                   }}
                 >
-                  ℹ️ Razorpay test keys (<code>RAZORPAY_KEY_ID</code> /{" "}
-                  <code>RAZORPAY_KEY_SECRET</code>) are not set in{" "}
-                  <code>server/.env</code> yet. Configure test keys to test live checkout.
+                  <IconInfo size={14} />
+                  <span>
+                    Razorpay test keys (<code>RAZORPAY_KEY_ID</code> /{" "}
+                    <code>RAZORPAY_KEY_SECRET</code>) are not set in{" "}
+                    <code>server/.env</code> yet. Configure test keys to test live checkout.
+                  </span>
                 </div>
               )}
 
@@ -347,13 +336,15 @@ function Profile() {
                       <div style={{ fontWeight: "600", fontSize: "14px" }}>
                         {pack.name}{" "}
                         <span
+                          className="icon-inline"
                           style={{
                             fontFamily: "var(--font-mono)",
                             color: "var(--gold-bright)",
                             marginLeft: "6px",
                           }}
                         >
-                          +{pack.credits} ⚡
+                          <span>+{pack.credits}</span>
+                          <IconBolt size={12} />
                         </span>
                       </div>
                       <div
@@ -417,7 +408,10 @@ function Profile() {
                               color: tx.amount >= 0 ? "var(--success)" : "var(--danger)",
                             }}
                           >
-                            {tx.amount >= 0 ? `+${tx.amount}` : tx.amount} ⚡
+                            <span className="icon-inline">
+                              <span>{tx.amount >= 0 ? `+${tx.amount}` : tx.amount}</span>
+                              <IconBolt size={11} />
+                            </span>
                           </td>
                         </tr>
                       ))}

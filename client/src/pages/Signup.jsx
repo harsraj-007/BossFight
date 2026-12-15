@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { api } from "../services/api";
 import { useToast } from "../contexts/ToastContext";
+import { BrandLogo, IconBolt, IconShield } from "../components/Icons";
 
 function Signup() {
   const [name, setName] = useState("");
@@ -36,7 +37,15 @@ function Signup() {
     <div className="app-shell auth-wrapper">
       <form className="panel auth-card" onSubmit={handleSignup}>
         <div className="auth-hero">
-          <span className="auth-kicker">🛡️ New Challenger • +30 ⚡ Starter</span>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: "14px" }}>
+            <span className="brand-emblem" style={{ width: "44px", height: "44px" }}>
+              <BrandLogo size={24} />
+            </span>
+          </div>
+          <span className="auth-kicker icon-inline">
+            <IconBolt size={12} />
+            <span>New Challenger • +30 Starter Credits</span>
+          </span>
           <h1 className="auth-heading">JOIN ARENA</h1>
           <p className="auth-sub">Create your profile to unlock AI boss encounters.</p>
         </div>
@@ -74,8 +83,9 @@ function Signup() {
           />
         </div>
 
-        <button type="submit" className="btn-primary" disabled={loading}>
-          {loading ? "Forging Profile..." : "⚔️ Claim Clearance"}
+        <button type="submit" className="btn-primary icon-inline" disabled={loading}>
+          <IconShield size={14} />
+          <span>{loading ? "Forging Profile..." : "Claim Clearance"}</span>
         </button>
 
         <div className="auth-footer">

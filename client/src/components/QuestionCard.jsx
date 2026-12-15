@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import VoiceInput from "./VoiceComponent";
+import { IconSpeaker, IconStop, IconSword } from "./Icons";
 
 function QuestionCard({ question, blueprint = {}, index, answer, setAnswer }) {
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -75,7 +76,7 @@ function QuestionCard({ question, blueprint = {}, index, answer, setAnswer }) {
             <div
               style={{
                 fontFamily: "var(--font-mono)",
-                fontSize: "10px",
+                fontSize: "11.5px",
                 color: "var(--gold-bright)",
                 letterSpacing: "0.1em",
                 textTransform: "uppercase",
@@ -87,7 +88,7 @@ function QuestionCard({ question, blueprint = {}, index, answer, setAnswer }) {
             <h3
               style={{
                 margin: 0,
-                fontSize: "16px",
+                fontSize: "18px",
                 lineHeight: "1.55",
                 color: "var(--text-main)",
               }}
@@ -99,13 +100,14 @@ function QuestionCard({ question, blueprint = {}, index, answer, setAnswer }) {
           <div style={{ display: "flex", gap: "8px", flexShrink: 0 }}>
             <button
               type="button"
-              className={`pill-btn ${isSpeaking ? "active" : ""}`}
+              className={`pill-btn icon-inline ${isSpeaking ? "active" : ""}`}
               style={{ padding: "6px 12px", fontSize: "11px" }}
               onClick={() =>
                 isSpeaking ? stopSpeaking() : speakQuestion(question)
               }
             >
-              {isSpeaking ? "⏹ Speaking" : "🔊 Replay"}
+              {isSpeaking ? <IconStop size={11} /> : <IconSpeaker size={13} />}
+              <span>{isSpeaking ? "Speaking" : "Replay"}</span>
             </button>
 
             <button
@@ -129,14 +131,16 @@ function QuestionCard({ question, blueprint = {}, index, answer, setAnswer }) {
 
         {keypointCount > 0 && (
           <div
+            className="icon-inline"
             style={{
               fontFamily: "var(--font-mono)",
-              fontSize: "11px",
+              fontSize: "12px",
               color: "var(--text-muted)",
               marginTop: "12px",
             }}
           >
-            ⚔️ {keypointCount} Rubric Checkpoints Required for Full Damage
+            <IconSword size={12} />
+            <span>{keypointCount} Rubric Checkpoints Required for Full Damage</span>
           </div>
         )}
       </div>
@@ -168,7 +172,7 @@ function QuestionCard({ question, blueprint = {}, index, answer, setAnswer }) {
           justifyContent: "flex-end",
           marginTop: "8px",
           fontFamily: "var(--font-mono)",
-          fontSize: "11px",
+          fontSize: "12px",
           color: "var(--text-muted)",
         }}
       >

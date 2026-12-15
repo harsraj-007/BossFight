@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { api } from "../services/api";
+import { BrandLogo } from "../components/Icons";
 
 function VerifyEmail() {
   const [searchParams] = useSearchParams();
@@ -36,12 +37,17 @@ function VerifyEmail() {
     <div className="app-shell auth-wrapper">
       <div className="panel auth-card" style={{ textAlign: "center" }}>
         <div className="auth-hero" style={{ marginBottom: "18px" }}>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: "14px" }}>
+            <span className="brand-emblem" style={{ width: "44px", height: "44px" }}>
+              <BrandLogo size={24} />
+            </span>
+          </div>
           <span className="auth-kicker">
             {status === "success"
               ? "✓ Clearance Active"
               : status === "error"
               ? "✕ Verification Failed"
-              : "⏳ Checking Token"}
+              : "Checking Token"}
           </span>
           <h1 className="auth-heading">EMAIL CHECK</h1>
         </div>
@@ -63,7 +69,7 @@ function VerifyEmail() {
         </p>
 
         <button className="btn-primary" onClick={() => navigate("/login")}>
-          ▶ Proceed to Login
+          Proceed to Login →
         </button>
       </div>
     </div>

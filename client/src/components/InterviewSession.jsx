@@ -2,6 +2,13 @@ import { useState, useEffect, useRef } from "react";
 import Timer from "./Timer";
 import QuestionCard from "./QuestionCard";
 import InterviewFeedback from "./InterviewFeedback";
+import {
+  IconCamera,
+  IconCrown,
+  IconInfo,
+  IconShield,
+  IconSword,
+} from "./Icons";
 
 function InterviewSession({
   role = "SDE",
@@ -29,7 +36,6 @@ function InterviewSession({
   const sessionDifficulty =
     currentMeta.difficulty || questionBlueprints[0]?.difficulty || "Medium";
 
-  // Dynamic timer duration by difficulty (Easy: 15m, Medium: 20m, Hard: 25m)
   const durationSeconds =
     sessionDifficulty === "Easy"
       ? 15 * 60
@@ -37,7 +43,6 @@ function InterviewSession({
       ? 25 * 60
       : 20 * 60;
 
-  // Local client-side webcam self-view (stops automatically after submission)
   useEffect(() => {
     const stopStream = () => {
       if (streamRef.current) {
@@ -91,6 +96,12 @@ function InterviewSession({
     Math.round(((questions.length - answeredCount) / questions.length) * 100)
   );
   const bossTitle = `${company === "General" ? "SYSTEM" : company.toUpperCase()} • ${(role || "SDE").toUpperCase()}`;
+  const TierIcon =
+    sessionDifficulty === "Hard"
+      ? IconCrown
+      : sessionDifficulty === "Easy"
+      ? IconShield
+      : IconSword;
 
   return (
     <div className="panel">
@@ -99,8 +110,11 @@ function InterviewSession({
         <div className="boss-hud">
           <div className="boss-hud-top">
             <div className="boss-title-group">
-              <div className="boss-avatar" style={{ width: "40px", height: "40px", fontSize: "18px" }}>
-                {sessionDifficulty === "Hard" ? "🐉" : sessionDifficulty === "Easy" ? "🛡️" : "⚔️"}
+              <div
+                className="boss-avatar"
+                style={{ width: "40px", height: "40px" }}
+              >
+                <TierIcon size={18} />
               </div>
               <div>
                 <div className="boss-label">BOSS: {bossTitle}</div>
@@ -114,11 +128,12 @@ function InterviewSession({
             <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
               <button
                 type="button"
-                className="pill-btn"
+                className="pill-btn icon-inline"
                 style={{ padding: "6px 12px", fontSize: "11px" }}
                 onClick={() => setCameraEnabled((prev) => !prev)}
               >
-                {cameraEnabled ? "📷 Cam: ON" : "📷 Cam: OFF"}
+                <IconCamera size={13} />
+                <span>{cameraEnabled ? "Cam: ON" : "Cam: OFF"}</span>
               </button>
               <Timer
                 key={durationSeconds}
@@ -149,7 +164,7 @@ function InterviewSession({
         <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
           <span className="arena-badge">
             {isEvaluated
-              ? "🏆 Battle Report"
+              ? "Battle Report"
               : `Stage ${String(currentQuestion + 1).padStart(2, "0")} / ${String(questions.length).padStart(2, "0")}`}
           </span>
 
@@ -169,22 +184,24 @@ function InterviewSession({
 
       {!isEvaluated && fallbackNotice && (
         <div
-          className="admin-card"
+          className="admin-card icon-inline"
           style={{
             marginBottom: "18px",
             padding: "10px 14px",
             fontSize: "12px",
             color: "var(--gold-bright)",
             borderColor: "rgba(245, 158, 11, 0.35)",
+            width: "100%",
+            justifyContent: "flex-start",
           }}
         >
-          ℹ️ {fallbackNotice}
+          <IconInfo size={14} />
+          <span>{fallbackNotice}</span>
         </div>
       )}
 
       {!isEvaluated && (
         <>
-          {/* STAGE PILLS + SELF-VIEW CAMERA */}
           <div
             style={{
               display: "flex",
@@ -294,12 +311,13 @@ function InterviewSession({
               </button>
             ) : (
               <button
-                className="btn-primary"
+                className="btn-primary icon-inline"
                 style={{ maxWidth: "260px" }}
                 onClick={submitInterview}
                 disabled={loading}
               >
-                {loading ? "Grading Combat..." : "⚔️ Deliver Final Blow"}
+                <IconSword size={15} />
+                <span>{loading ? "Grading Combat..." : "Deliver Final Blow"}</span>
               </button>
             )}
           </div>

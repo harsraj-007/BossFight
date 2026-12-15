@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { api } from "../services/api";
 import { useToast } from "../contexts/ToastContext";
+import { BrandLogo, IconLock } from "../components/Icons";
 
 function ResetPassword() {
   const [searchParams] = useSearchParams();
@@ -41,7 +42,15 @@ function ResetPassword() {
     <div className="app-shell auth-wrapper">
       <form className="panel auth-card" onSubmit={handleSubmit}>
         <div className="auth-hero">
-          <span className="auth-kicker">🔐 Security Override</span>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: "14px" }}>
+            <span className="brand-emblem" style={{ width: "44px", height: "44px" }}>
+              <BrandLogo size={24} />
+            </span>
+          </div>
+          <span className="auth-kicker icon-inline">
+            <IconLock size={12} />
+            <span>Security Override</span>
+          </span>
           <h1 className="auth-heading">NEW PASSCODE</h1>
           <p className="auth-sub">Set a new 8+ character passcode for your account.</p>
         </div>
@@ -69,7 +78,7 @@ function ResetPassword() {
         </div>
 
         <button type="submit" className="btn-primary" disabled={loading}>
-          {loading ? "Updating..." : "⚔️ Save New Passcode"}
+          {loading ? "Updating..." : "Save New Passcode"}
         </button>
 
         <div className="auth-footer">

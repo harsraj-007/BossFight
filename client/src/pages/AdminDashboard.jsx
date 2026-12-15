@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../services/api";
 import { useToast } from "../contexts/ToastContext";
+import Navbar from "../components/Navbar";
+import { IconAlert, IconBolt, IconDownload } from "../components/Icons";
 
 function AdminDashboard() {
   const [users, setUsers] = useState([]);
@@ -178,28 +180,16 @@ function AdminDashboard() {
 
   return (
     <div className="app-shell">
-      <header className="top-nav">
-        <div className="brand" onClick={() => navigate("/dashboard")}>
-          <span className="brand-emblem">⚔️</span>
-          <div className="brand-text">
-            <span className="brand-name">BOSSFIGHT</span>
-            <span className="brand-tag">Command Center</span>
-          </div>
-        </div>
-        <nav className="nav-actions">
-          <button className="nav-btn" onClick={() => navigate("/dashboard")}>
-            ← Return to Arena
-          </button>
-        </nav>
-      </header>
+      <Navbar tag="Command Center" userRole="admin" />
 
       <div className="panel" style={{ marginBottom: "24px" }}>
         <div className="panel-header">
           <h2 className="panel-title">
-            Player Roster & Credits{" "}
+            Player Roster &amp; Credits{" "}
             {pendingCreditRequests > 0 && (
-              <span style={{ color: "var(--warning)", marginLeft: "8px" }}>
-                • ⚡ {pendingCreditRequests} Request(s)
+              <span className="icon-inline" style={{ color: "var(--warning)", marginLeft: "8px" }}>
+                <IconBolt size={12} />
+                <span>{pendingCreditRequests} Request(s)</span>
               </span>
             )}
           </h2>
@@ -244,6 +234,7 @@ function AdminDashboard() {
                   <td>
                     {u.creditRequestPending ? (
                       <span
+                        className="icon-inline"
                         style={{
                           fontFamily: "var(--font-mono)",
                           color: "var(--gold-bright)",
@@ -251,7 +242,8 @@ function AdminDashboard() {
                           fontWeight: "600",
                         }}
                       >
-                        ⚡ TOP-UP REQUESTED
+                        <IconBolt size={11} />
+                        <span>TOP-UP REQUESTED</span>
                       </span>
                     ) : (
                       <span
@@ -424,13 +416,15 @@ function AdminDashboard() {
                                 </div>
                               ) : quotes.length > 0 ? (
                                 <div
+                                  className="icon-inline"
                                   style={{
                                     color: "var(--warning)",
                                     fontSize: "11px",
                                     marginTop: "2px",
                                   }}
                                 >
-                                  ⚠ Quote not matched verbatim — verify manually
+                                  <IconAlert size={11} />
+                                  <span>Quote not matched verbatim — verify manually</span>
                                 </div>
                               ) : null}
                             </li>
@@ -532,16 +526,19 @@ function AdminDashboard() {
           </div>
 
           <button
-            className="btn-primary"
+            className="btn-primary icon-inline"
             style={{ marginBottom: "24px" }}
             disabled={
               loading || (!sourceUrlInput.trim() && !sourceTextInput.trim())
             }
             onClick={handleIngestSource}
           >
-            {loading
-              ? "Extracting & Verifying..."
-              : "📥 Extract & Stage Blueprints"}
+            <IconDownload size={14} />
+            <span>
+              {loading
+                ? "Extracting & Verifying..."
+                : "Extract & Stage Blueprints"}
+            </span>
           </button>
 
           <div className="field-label" style={{ marginBottom: "12px" }}>

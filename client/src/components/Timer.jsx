@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { IconClock } from "./Icons";
 
 function Timer({ initialTime, onTimeUp }) {
   const [timeLeft, setTimeLeft] = useState(initialTime);
@@ -26,8 +27,11 @@ function Timer({ initialTime, onTimeUp }) {
   const isCritical = timeLeft <= 120;
 
   return (
-    <div className={`timer-hud ${isCritical ? "timer-critical" : ""}`}>
-      ⏱ {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
+    <div className={`timer-hud icon-inline ${isCritical ? "timer-critical" : ""}`}>
+      <IconClock size={14} />
+      <span>
+        {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
+      </span>
     </div>
   );
 }

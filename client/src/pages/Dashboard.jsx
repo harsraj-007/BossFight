@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { api } from "../services/api";
 import { useToast } from "../contexts/ToastContext";
+import Navbar from "../components/Navbar";
 import InterviewSetup from "../components/InterviewSetup";
 import InterviewSession from "../components/InterviewSession";
 
@@ -207,47 +208,24 @@ function Dashboard() {
 
   return (
     <div className="app-shell">
-      <header className="top-nav">
-        <div className="brand" onClick={resetToLoadout}>
-          <span className="brand-emblem">⚔️</span>
-          <div className="brand-text">
-            <span className="brand-name">BOSSFIGHT</span>
-            <span className="brand-tag">AI Arena</span>
-          </div>
-        </div>
-
-        <nav className="nav-actions">
-          <span className="credit-badge">⚡ {credits} Credits</span>
-          {questions.length > 0 && (
-            <button className="nav-btn" onClick={resetToLoadout}>
+      <Navbar
+        tag={questions.length > 0 ? "Active Boss" : "AI Arena"}
+        credits={credits}
+        userRole={userRole}
+        onBrandClick={resetToLoadout}
+        extraAction={
+          questions.length > 0 ? (
+            <button
+              type="button"
+              className="nav-btn"
+              style={{ borderColor: "var(--border)" }}
+              onClick={resetToLoadout}
+            >
               New Fight
             </button>
-          )}
-          <button className="nav-btn" onClick={() => navigate("/guide")}>
-            Guide
-          </button>
-          <button className="nav-btn" onClick={() => navigate("/profile")}>
-            Profile
-          </button>
-          <button className="nav-btn" onClick={() => navigate("/history")}>
-            Battle Log
-          </button>
-          {userRole === "admin" && (
-            <button className="nav-btn" onClick={() => navigate("/admin")}>
-              Command
-            </button>
-          )}
-          <button
-            className="nav-btn nav-btn-danger"
-            onClick={() => {
-              localStorage.removeItem("token");
-              navigate("/login");
-            }}
-          >
-            Logout
-          </button>
-        </nav>
-      </header>
+          ) : null
+        }
+      />
 
       {questions.length === 0 ? (
         <InterviewSetup
