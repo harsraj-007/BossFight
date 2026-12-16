@@ -1,6 +1,8 @@
 import io
 import re
+import time
 import asyncio
+import threading
 import numpy as np
 from pypdf import PdfReader
 from rank_bm25 import BM25Okapi
@@ -208,6 +210,79 @@ def extract_candidate_profile_deterministic(
     )
 
 
+_RAG_CACHE_TTL_SEC = 60.0
+_cache_lock = threading.Lock()
+_rag_cache: Dict[str, Any] = {
+    "expires_at": 0.0,
+    "q_dim": 0,
+    "find_ref": None,
+    "docs": [],
+    "global_vocab": set(),
+}
+
+
+def invalidate_rag_cache() -> None:
+    """Clears the in-memory RAG snapshot when admin approves or rejects questions."""
+    with _cache_lock:
+        _rag_cache["expires_at"] = 0.0
+        _rag_cache["docs"] = []
+        _rag_cache["global_vocab"] = set()
+
+
+def _load_approved_bank(q_dim: int) -> tuple[List[Dict[str, Any]], set]:
+    now = time.monotonic()
+    find_ref = question_bank_col.find
+    with _cache_lock:
+        if (
+            _rag_cache["docs"]
+            and now < _rag_cache["expires_at"]
+            and _rag_cache["q_dim"] == q_dim
+            and _rag_cache["find_ref"] == find_ref
+        ):
+            return _rag_cache["docs"], _rag_cache["global_vocab"]
+
+    projection = {
+        "_id": 1, "question": 1, "company": 1, "role": 1, "difficulty": 1,
+        "category": 1, "techTokens": 1, "gradingRubric": 1,
+        "sourceUrl": 1, "sourcePlatform": 1, "embedding": 1,
+    }
+    raw_docs = list(
+        question_bank_col.find({"status": "approved", "embedding.0": {"$exists": True}}, projection)
+    )
+
+    valid_docs: List[Dict[str, Any]] = []
+    token_coverage: Dict[str, int] = {}
+
+    for doc in raw_docs:
+        emb = doc.get("embedding")
+        if not isinstance(emb, list) or len(emb) != q_dim:
+            continue
+
+        tokens_2x = doc.get("techTokens", []) * 2
+        doc_text = " ".join([" ".join(tokens_2x), doc.get("question", ""), doc.get("category", "")])
+        bm25_tokens = tokenize_for_bm25(doc_text)
+
+        for tok in set(tokenize_for_bm25(" ".join(doc.get("techTokens", [])) + " " + doc.get("question", ""))):
+            token_coverage[tok] = token_coverage.get(tok, 0) + 1
+
+        valid_docs.append({
+            **doc,
+            "_bm25_tokens": bm25_tokens,
+            "_emb_vec": np.array(emb, dtype=np.float32),
+        })
+
+    global_vocab = {tok for tok, count in token_coverage.items() if count >= 2}
+
+    with _cache_lock:
+        _rag_cache["expires_at"] = time.monotonic() + _RAG_CACHE_TTL_SEC
+        _rag_cache["q_dim"] = q_dim
+        _rag_cache["find_ref"] = find_ref
+        _rag_cache["docs"] = valid_docs
+        _rag_cache["global_vocab"] = global_vocab
+
+    return valid_docs, global_vocab
+
+
 def retrieve_hybrid_rrf(
     query_tokens: List[str],
     query_embedding: List[float],
@@ -221,35 +296,10 @@ def retrieve_hybrid_rrf(
     clean_categories = [c for c in (focus_categories or []) if c]
     notices: List[str] = []
 
-    projection = {
-        "_id": 1, "question": 1, "company": 1, "role": 1, "difficulty": 1,
-        "category": 1, "techTokens": 1, "gradingRubric": 1,
-        "sourceUrl": 1, "sourcePlatform": 1, "embedding": 1,
-    }
-    all_approved_docs = list(
-        question_bank_col.find({"status": "approved", "embedding.0": {"$exists": True}}, projection)
-    )
-    if not all_approved_docs:
-        return {"retrieved": [], "missingSkills": query_tokens[:5], "fallbackNotice": None}
-
     q_dim = len(query_embedding)
-    valid_docs = [
-        d for d in all_approved_docs
-        if isinstance(d.get("embedding"), list) and len(d["embedding"]) == q_dim
-    ]
+    valid_docs, global_vocab = _load_approved_bank(q_dim)
     if not valid_docs:
         return {"retrieved": [], "missingSkills": query_tokens[:5], "fallbackNotice": None}
-
-    # Normalize tokens on BOTH sides so coverage matches query tokens accurately
-    token_coverage: Dict[str, int] = {}
-    for d in valid_docs:
-        doc_normalized_tokens = set(
-            tokenize_for_bm25(" ".join(d.get("techTokens", [])) + " " + d.get("question", ""))
-        )
-        for tok in doc_normalized_tokens:
-            token_coverage[tok] = token_coverage.get(tok, 0) + 1
-
-    global_vocab = {tok for tok, count in token_coverage.items() if count >= 2}
 
     # 1. Focus Category Filter (prioritize matching categories even when pool < top_k)
     cat_fallback = False
@@ -293,22 +343,13 @@ def retrieve_hybrid_rrf(
     num_docs = len(candidates)
 
     # Channel 1: Sparse Lexical Scoring (Okapi BM25, 2x weight on curated techTokens)
-    corpus_tokens = []
-    for doc in candidates:
-        tokens_2x = doc.get("techTokens", []) * 2
-        doc_text = " ".join([
-            " ".join(tokens_2x),
-            doc.get("question", ""),
-            doc.get("category", ""),
-        ])
-        corpus_tokens.append(tokenize_for_bm25(doc_text))
-
+    corpus_tokens = [doc["_bm25_tokens"] for doc in candidates]
     bm25 = BM25Okapi(corpus_tokens)
     clean_query_tokens = [t.lower().strip() for t in query_tokens if t.strip()]
     bm25_scores = np.array(bm25.get_scores(clean_query_tokens), dtype=np.float32)
 
     # Channel 2: Dense Semantic Scoring (NumPy dot product on L2-normalized vectors)
-    doc_matrix = np.array([doc["embedding"] for doc in candidates], dtype=np.float32)
+    doc_matrix = np.stack([doc["_emb_vec"] for doc in candidates])
     q_vec = np.array(query_embedding, dtype=np.float32)
     q_norm = np.linalg.norm(q_vec)
     if q_norm > 0:

@@ -13,6 +13,7 @@ from scraper import generate_embeddings_batch, resolve_knowledge_gaps
 from rag import (
     parse_resume_pdf_bytes,
     generate_rag_interview_package,
+    invalidate_rag_cache,
 )
 from approve_pending import approve_and_vectorize_pending
 
@@ -478,6 +479,7 @@ async def api_approve_single_question(question_id: str):
         {"_id": ObjectId(question_id)},
         {"$set": {"status": "approved", "embedding": embeddings[0]}}
     )
+    invalidate_rag_cache()
 
     return {"success": True, "questionId": question_id, "status": "approved"}
 
@@ -490,6 +492,7 @@ async def api_reject_question(question_id: str):
     res = question_bank_col.delete_one({"_id": ObjectId(question_id)})
     if res.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Question not found")
+    invalidate_rag_cache()
     return {"success": True, "deletedId": question_id}
 
 
@@ -503,6 +506,7 @@ async def api_approve_pending():
         except Exception as e:
             print(f"[ERROR] /admin/approve-pending failed: {type(e).__name__}: {e}")
             raise HTTPException(status_code=500, detail="Batch approval failed.")
+    invalidate_rag_cache()
     approved_count = question_bank_col.count_documents({"status": "approved", "embedding.0": {"$exists": True}})
     return {"success": True, "approvedVectorizedQuestions": approved_count}
 
