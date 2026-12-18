@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import VoiceInput from "./VoiceComponent";
+import InlineCodeText from "./InlineCodeText";
 import { IconSpeaker, IconStop, IconSword } from "./Icons";
 
 function QuestionCard({ question, blueprint = {}, index, answer, setAnswer }) {
@@ -10,7 +11,8 @@ function QuestionCard({ question, blueprint = {}, index, answer, setAnswer }) {
     if (!("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
 
-    const utterance = new SpeechSynthesisUtterance(text);
+    const spoken = String(text || "").replace(/`/g, "");
+    const utterance = new SpeechSynthesisUtterance(spoken);
     utterance.rate = 1.02;
     utterance.pitch = 1.0;
 
@@ -93,7 +95,7 @@ function QuestionCard({ question, blueprint = {}, index, answer, setAnswer }) {
                 color: "var(--text-main)",
               }}
             >
-              {question}
+              <InlineCodeText text={question} />
             </h3>
           </div>
 

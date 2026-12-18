@@ -1,4 +1,5 @@
 import ReactMarkdown from "react-markdown";
+import InlineCodeText from "./InlineCodeText";
 import {
   IconAlert,
   IconCrown,
@@ -378,7 +379,7 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
               </div>
 
               <h4 style={{ margin: "0 0 12px 0", fontSize: "15px", lineHeight: "1.5" }}>
-                {qEval.question}
+                <InlineCodeText text={qEval.question} />
               </h4>
 
               {qEval.candidateAnswer !== undefined && (
@@ -430,7 +431,7 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
                           gap: "12px",
                         }}
                       >
-                        <span>{kp.keypoint}</span>
+                        <span><InlineCodeText text={kp.keypoint} /></span>
                         <strong
                           style={{
                             fontFamily: "var(--font-mono)",
@@ -449,7 +450,7 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
                           marginTop: "4px",
                         }}
                       >
-                        Evidence: {kp.evidence}
+                        Evidence: <InlineCodeText text={kp.evidence} />
                       </div>
                     </div>
                   );
@@ -483,7 +484,7 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
                   }}
                 >
                   <strong style={{ color: "var(--text-main)" }}>Feedback:</strong>{" "}
-                  {feedbackText}
+                  <InlineCodeText text={feedbackText} />
                 </p>
               )}
 
@@ -496,7 +497,8 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
                     lineHeight: "1.55",
                   }}
                 >
-                  <strong>Model Counter:</strong> {qEval.idealAnswerSummary}
+                  <strong>Model Counter:</strong>{" "}
+                  <InlineCodeText text={qEval.idealAnswerSummary} />
                 </p>
               )}
 
@@ -508,7 +510,8 @@ function InterviewFeedback({ feedback, report, onPracticeWeakAreas }) {
                     margin: 0,
                   }}
                 >
-                  <strong>Next Follow-Up Probe:</strong> {followUpText}
+                  <strong>Next Follow-Up Probe:</strong>{" "}
+                  <InlineCodeText text={followUpText} />
                 </p>
               )}
             </div>
