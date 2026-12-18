@@ -98,6 +98,14 @@ export const api = {
       body: { originalInterviewId },
     }),
 
+  // Study Codex
+  getStudyQuestions: (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return request(`/study/questions${query ? `?${query}` : ""}`);
+  },
+  toggleStudyBookmark: (questionId) =>
+    request(`/study/bookmark/${questionId}`, { method: "POST" }),
+
   // Admin
   adminGetUsers: () => request("/admin/users"),
   adminGetQueue: () => request("/admin/rag-queue"),

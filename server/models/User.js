@@ -53,6 +53,10 @@ const userSchema = new mongoose.Schema(
             type: Date,
             default: null,
         },
+        savedQuestions: {
+            type: [mongoose.Schema.Types.ObjectId],
+            default: [],
+        },
     },
     { timestamps: true }
 );

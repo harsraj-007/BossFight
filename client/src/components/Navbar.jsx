@@ -49,6 +49,13 @@ function Navbar({
               </button>
               <button
                 type="button"
+                className={navLinkClass("/study")}
+                onClick={() => navigate("/study")}
+              >
+                Study Codex
+              </button>
+              <button
+                type="button"
                 className={navLinkClass("/history")}
                 onClick={() => navigate("/history")}
               >

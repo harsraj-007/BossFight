@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../services/api";
 import { useToast } from "../contexts/ToastContext";
+import { ALL_STUDY_CATEGORIES } from "../constants/categories";
 import Navbar from "../components/Navbar";
 import { IconAlert, IconBolt, IconDownload } from "../components/Icons";
 
@@ -12,6 +13,7 @@ function AdminDashboard() {
   const [approvedCount, setApprovedCount] = useState(0);
   const [customAmounts, setCustomAmounts] = useState({});
   const [customGapInput, setCustomGapInput] = useState("");
+  const [targetCategoryInput, setTargetCategoryInput] = useState("");
   const [sourceUrlInput, setSourceUrlInput] = useState("");
   const [sourceTextInput, setSourceTextInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -152,11 +154,13 @@ function AdminDashboard() {
         customSkills: skillsToUse.length > 0 ? skillsToUse : null,
         sourceUrl: sourceUrlInput.trim() || null,
         sourceText: sourceTextInput.trim() || null,
+        targetCategory: targetCategoryInput || null,
       };
 
       const data = await api.adminResolveGaps(payload);
 
       setCustomGapInput("");
+      setTargetCategoryInput("");
       setSourceUrlInput("");
       setSourceTextInput("");
       await fetchAdminData();
@@ -488,12 +492,30 @@ function AdminDashboard() {
 
           <div className="field-group" style={{ marginBottom: "14px" }}>
             <label className="field-label">
-              1. Target Skill(s) (Optional — tags extracted questions)
+              1. Target Track / Category (Optional)
+            </label>
+            <select
+              className="select"
+              value={targetCategoryInput}
+              onChange={(e) => setTargetCategoryInput(e.target.value)}
+            >
+              <option value="">Auto-Detect from Source Content</option>
+              {ALL_STUDY_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="field-group" style={{ marginBottom: "14px" }}>
+            <label className="field-label">
+              2. Target Skill(s) (Optional — tags extracted questions)
             </label>
             <input
               className="input"
               type="text"
-              placeholder="e.g. langgraph, vllm, redis"
+              placeholder="e.g. window-functions, ab-testing, redis"
               value={customGapInput}
               onChange={(e) => setCustomGapInput(e.target.value)}
             />
@@ -501,7 +523,7 @@ function AdminDashboard() {
 
           <div className="field-group" style={{ marginBottom: "14px" }}>
             <label className="field-label">
-              2. Public Reference URL (Docs, Blog, or Reddit Thread)
+              3. Public Reference URL (Docs, Blog, or Reddit Thread)
             </label>
             <input
               className="input"
@@ -514,7 +536,7 @@ function AdminDashboard() {
 
           <div className="field-group" style={{ marginBottom: "16px" }}>
             <label className="field-label">
-              3. Or Paste Article / Interview Notes
+              4. Or Paste Study Notes / Article Snippets
             </label>
             <textarea
               className="textarea"

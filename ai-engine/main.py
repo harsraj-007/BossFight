@@ -487,6 +487,7 @@ class ResolveGapsRequest(BaseModel):
     customSkills: Optional[List[str]] = Field(default=None, max_length=20)
     sourceUrl: Optional[str] = Field(default=None, max_length=2000)
     sourceText: Optional[str] = Field(default=None, max_length=20000)
+    targetCategory: Optional[str] = Field(default=None, max_length=64)
 
 
 @app.post("/admin/resolve-gaps")
@@ -494,6 +495,7 @@ async def api_resolve_gaps(payload: Optional[ResolveGapsRequest] = None):
     custom_skills = payload.customSkills if payload else None
     source_url = payload.sourceUrl if payload else None
     source_text = payload.sourceText if payload else None
+    target_category = payload.targetCategory if payload else None
 
     try:
         gap_res = await asyncio.to_thread(
@@ -501,6 +503,7 @@ async def api_resolve_gaps(payload: Optional[ResolveGapsRequest] = None):
             custom_skills,
             source_url,
             source_text,
+            target_category,
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))

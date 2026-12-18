@@ -67,6 +67,13 @@ MULTIWORD_PHRASE_MAP = {
     "ai agents": "ai-agent",
     "agentic rag": "ai-agent",
     "scikit learn": "scikit-learn",
+    "feature engineering": "feature-engineering",
+    "window function": "window-functions",
+    "window functions": "window-functions",
+    "a/b testing": "ab-testing",
+    "random forest": "random-forest",
+    "linear regression": "linear-regression",
+    "logistic regression": "logistic-regression",
     "machine learning": "ml",
 }
 
@@ -94,7 +101,10 @@ KNOWN_TECH_GAZETTEER = {
     "rlhf", "dpo", "ai-agent", "prompt-engineering", "tokenization", "kv-cache",
     "pytorch", "scikit-learn", "pandas", "numpy", "nlp", "bm25", "rrf", "hnsw",
     "langgraph", "langchain", "llamaindex", "vllm", "chromadb", "pinecone", "faiss",
-    "milvus", "qdrant", "crewai", "autogen", "pydantic", "ollama", "ppo", "grpo", "moe", "rope"
+    "milvus", "qdrant", "crewai", "autogen", "pydantic", "ollama", "ppo", "grpo", "moe", "rope",
+    "xgboost", "lightgbm", "feature-engineering", "ab-testing", "window-functions",
+    "random-forest", "linear-regression", "logistic-regression", "statistics", "probability",
+    "powerbi", "tableau", "matplotlib", "seaborn", "etl",
 }
 
 TECH_SYNONYM_MAP = {
@@ -159,8 +169,16 @@ def extract_verified_tech_tokens(text: str) -> List[str]:
     return verified
 
 
+DATA_AI_CATEGORIES = {"AI / GenAI", "Data Science & ML", "Data Analytics & SQL"}
+
+
 def _is_ai_role(role: str) -> bool:
-    return bool(re.search(r"\b(ai|ml|genai|nlp|llm|data\s+scien\w*|machine\s+learning)\b", (role or "").lower()))
+    return bool(
+        re.search(
+            r"\b(ai|ml|genai|nlp|llm|data\s+scien\w*|data\s+analy\w*|analytics|analyst|machine\s+learning)\b",
+            (role or "").lower(),
+        )
+    )
 
 
 def extract_candidate_profile_deterministic(
@@ -171,11 +189,11 @@ def extract_candidate_profile_deterministic(
     difficulty: str,
     job_description: str = ""
 ) -> CandidateProfileSignal:
-    is_ai = _is_ai_role(role)
+    is_data_ai = _is_ai_role(role)
 
     default_tokens = (
-        ["llm", "rag", "transformer", "embeddings", "ai-agent", "fine-tuning", "python"]
-        if is_ai
+        ["llm", "rag", "transformer", "embeddings", "ml", "sql", "python"]
+        if is_data_ai
         else ["dsa", "dbms", "os", "nodejs", "mongodb", "system-design"]
     )
 
@@ -305,7 +323,7 @@ def retrieve_hybrid_rrf(
     if not valid_docs:
         return {"retrieved": [], "missingSkills": query_tokens[:5], "fallbackNotice": None}
 
-    # 1. Focus Category Filter (keep AI / GenAI out of non-AI roles unless explicitly selected)
+    # 1. Focus Category Filter (keep Data/AI buckets out of SDE unless explicitly selected)
     cat_fallback = False
     if clean_categories:
         filtered = [d for d in valid_docs if d.get("category") in clean_categories]
@@ -318,7 +336,7 @@ def retrieve_hybrid_rrf(
                 f"Only {len(filtered)} approved question(s) in {', '.join(clean_categories)}; included closest matches from other topics."
             )
     elif not _is_ai_role(target_role):
-        sde_pool = [d for d in valid_docs if d.get("category") != "AI / GenAI"]
+        sde_pool = [d for d in valid_docs if d.get("category") not in DATA_AI_CATEGORIES]
         candidates = sde_pool if len(sde_pool) >= top_k else valid_docs
     else:
         candidates = valid_docs

@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from google.genai import types
 
 from db import (
+    ALLOWED_CATEGORIES,
     genai_client,
     question_bank_col,
     knowledge_gaps_col,
@@ -352,7 +353,15 @@ class IngestedBlueprintItem(BaseModel):
     company: str = Field(description="Target company (e.g., Amazon, Google, General)")
     role: str = Field(description="Target role (e.g., AI Engineer, SDE)")
     difficulty: Literal["Easy", "Medium", "Hard"]
-    category: Literal["DSA", "CS Fundamentals", "System Design", "Backend/Frontend", "AI / GenAI"]
+    category: Literal[
+        "DSA",
+        "CS Fundamentals",
+        "System Design",
+        "Backend/Frontend",
+        "Data Science & ML",
+        "Data Analytics & SQL",
+        "AI / GenAI",
+    ]
     techTokens: List[str] = Field(description="4 to 7 lowercase technical keywords")
     keypoints: List[GroundedKeypointItem] = Field(description="3 to 4 concrete grading keypoints")
     commonCandidateTraps: List[str] = Field(description="1 to 2 specific mistakes or shallow answers to penalize")
@@ -484,6 +493,7 @@ def resolve_knowledge_gaps(
     custom_skills: Optional[List[str]] = None,
     source_url: Optional[str] = None,
     source_text: Optional[str] = None,
+    target_category: Optional[str] = None,
 ) -> dict:
     """
     Source-Grounded Admin Importer:
@@ -495,6 +505,8 @@ def resolve_knowledge_gaps(
     target_skills = [s.lower().strip() for s in (custom_skills or []) if s and s.strip()]
     clean_url = (source_url or "").strip()
     clean_text = (source_text or "").strip()
+    clean_category = (target_category or "").strip()
+    forced_category = clean_category if clean_category in ALLOWED_CATEGORIES else None
 
     if not clean_url and not clean_text:
         raise ValueError("Provide a public reference URL or paste source notes. Source-free question invention is disabled.")
@@ -506,12 +518,13 @@ def resolve_knowledge_gaps(
         raise ValueError("Source text is too short to extract grounded interview questions.")
 
     skills_label = ", ".join(target_skills) if target_skills else "the core technical concepts in the source text"
+    category_hint = f"\n    Target Track / Category: {forced_category}" if forced_category else ""
 
     prompt = f"""
     You are a Senior Engineering Interviewer extracting technical interview questions and grading rubrics
     strictly from the provided Source Text.
 
-    Target Skills / Topics: {skills_label}
+    Target Skills / Topics: {skills_label}{category_hint}
 
     RULES:
     1. Extract 1 to 3 concrete 2nd-person interview questions that are genuinely supported by the Source Text.
@@ -572,7 +585,7 @@ def resolve_knowledge_gaps(
             company=q_item.get("company") or "General",
             role=q_item.get("role") or "SDE",
             difficulty=q_item.get("difficulty", "Medium"),
-            category=q_item.get("category", "CS Fundamentals"),
+            category=forced_category or q_item.get("category", "CS Fundamentals"),
             techTokens=tokens,
             gradingRubric=GradingRubric(
                 expectedKeypoints=clean_keypoints,

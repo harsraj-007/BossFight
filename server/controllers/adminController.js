@@ -144,7 +144,7 @@ const rejectQuestion = async (req, res) => {
 
 const resolveGaps = async (req, res) => {
     try {
-        const { customSkills, sourceUrl, sourceText } = req.body || {};
+        const { customSkills, sourceUrl, sourceText, targetCategory } = req.body || {};
 
         if (customSkills != null && (!Array.isArray(customSkills) || customSkills.length > 20)) {
             return res.status(400).json({ error: "customSkills must be an array of at most 20 items" });
@@ -155,6 +155,9 @@ const resolveGaps = async (req, res) => {
         if (sourceText != null && (typeof sourceText !== "string" || sourceText.length > 20000)) {
             return res.status(400).json({ error: "sourceText must be a string under 20000 characters" });
         }
+        if (targetCategory != null && (typeof targetCategory !== "string" || targetCategory.length > 64)) {
+            return res.status(400).json({ error: "Invalid targetCategory" });
+        }
 
         const response = await axios.post(
             `${FASTAPI_URL}/admin/resolve-gaps`,
@@ -162,6 +165,7 @@ const resolveGaps = async (req, res) => {
                 customSkills: customSkills || null,
                 sourceUrl: sourceUrl || null,
                 sourceText: sourceText || null,
+                targetCategory: targetCategory ? targetCategory.trim() : null,
             },
             { headers: engineHeaders, timeout: 90000 }
         );

@@ -58,6 +58,7 @@ app.use("/admin", require("./routes/adminRoutes"));
 app.use("/", creditRoutes);
 app.use("/", profileRoutes);
 app.use("/", paymentRoutes);
+app.use("/", require("./routes/studyRoutes"));
 app.use("/", interviewRoutes);
 app.use("/", authRoutes);
 

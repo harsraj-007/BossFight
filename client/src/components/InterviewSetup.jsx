@@ -1,31 +1,20 @@
 import { useState } from "react";
+import { TECHNICAL_CATEGORIES } from "../constants/categories";
 import {
   IconBolt,
   IconCpu,
   IconCrown,
+  IconDatabase,
   IconLayers,
   IconShield,
   IconSword,
+  IconTarget,
   IconTerminal,
 } from "./Icons";
 
-const ALL_CATEGORIES = [
-  "DSA",
-  "CS Fundamentals",
-  "System Design",
-  "Backend/Frontend",
-  "AI / GenAI",
-];
+const ALL_CATEGORIES = TECHNICAL_CATEGORIES;
 
 const QUICK_PACKS = [
-  {
-    label: "AI / GenAI Architect",
-    sub: "AI / GenAI + Backend • Medium",
-    role: "AI Engineer",
-    difficulty: "Medium",
-    categories: ["AI / GenAI", "Backend/Frontend"],
-    Icon: IconCpu,
-  },
   {
     label: "SDE / DSA Gauntlet",
     sub: "DSA + Core CS • Medium",
@@ -49,6 +38,30 @@ const QUICK_PACKS = [
     difficulty: "Easy",
     categories: ["CS Fundamentals", "DSA"],
     Icon: IconTerminal,
+  },
+  {
+    label: "AI / GenAI Architect",
+    sub: "AI / GenAI + Backend • Medium",
+    role: "AI Engineer",
+    difficulty: "Medium",
+    categories: ["AI / GenAI", "Backend/Frontend"],
+    Icon: IconCpu,
+  },
+  {
+    label: "Data Analytics & SQL",
+    sub: "SQL, Metrics & A/B Tests • Medium",
+    role: "Data Analyst",
+    difficulty: "Medium",
+    categories: ["Data Analytics & SQL"],
+    Icon: IconDatabase,
+  },
+  {
+    label: "Data Science & ML",
+    sub: "ML Theory + GenAI • Medium",
+    role: "Data Scientist",
+    difficulty: "Medium",
+    categories: ["Data Science & ML", "AI / GenAI"],
+    Icon: IconTarget,
   },
 ];
 

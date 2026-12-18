@@ -119,12 +119,33 @@ class GradingRubric(BaseModel):
     followUpProbes: List[str] = Field(default_factory=list)
 
 
+ALLOWED_CATEGORIES = (
+    "DSA",
+    "CS Fundamentals",
+    "System Design",
+    "Backend/Frontend",
+    "Data Science & ML",
+    "Data Analytics & SQL",
+    "AI / GenAI",
+    "Behavioral",
+)
+
+
 class QuestionBlueprint(BaseModel):
     question: str
     company: str = "General"
     role: str = "SDE"
     difficulty: Literal["Easy", "Medium", "Hard"] = "Medium"
-    category: Literal["DSA", "CS Fundamentals", "System Design", "Backend/Frontend", "AI / GenAI", "Behavioral"] = "CS Fundamentals"
+    category: Literal[
+        "DSA",
+        "CS Fundamentals",
+        "System Design",
+        "Backend/Frontend",
+        "Data Science & ML",
+        "Data Analytics & SQL",
+        "AI / GenAI",
+        "Behavioral",
+    ] = "CS Fundamentals"
     techTokens: List[str] = Field(default_factory=list)
     gradingRubric: GradingRubric
     sourceUrl: str
