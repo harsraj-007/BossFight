@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pydantic import BaseModel
 from google.genai import types
 
-from db import question_bank_col, knowledge_gaps_col, call_gemini_with_fallback
+from db import question_bank_col, knowledge_gaps_col
 from scraper import generate_embeddings_batch
 
 
@@ -159,6 +159,10 @@ def extract_verified_tech_tokens(text: str) -> List[str]:
     return verified
 
 
+def _is_ai_role(role: str) -> bool:
+    return bool(re.search(r"\b(ai|ml|genai|nlp|llm|data\s+scien\w*|machine\s+learning)\b", (role or "").lower()))
+
+
 def extract_candidate_profile_deterministic(
     resume_text: str,
     role: str,
@@ -167,12 +171,11 @@ def extract_candidate_profile_deterministic(
     difficulty: str,
     job_description: str = ""
 ) -> CandidateProfileSignal:
-    role_lower = (role or "").lower()
-    is_ai_role = bool(re.search(r"\b(ai|ml|genai|nlp|llm|data\s+scientist|machine\s+learning)\b", role_lower))
+    is_ai = _is_ai_role(role)
 
     default_tokens = (
         ["llm", "rag", "transformer", "embeddings", "ai-agent", "fine-tuning", "python"]
-        if is_ai_role
+        if is_ai
         else ["dsa", "dbms", "os", "nodejs", "mongodb", "system-design"]
     )
 
@@ -291,6 +294,7 @@ def retrieve_hybrid_rrf(
     rrf_k: int = 60,
     excluded_ids: List[str] = None,
     focus_categories: List[str] = None,
+    target_role: str = "SDE",
 ) -> Dict[str, Any]:
     excluded_set = set(excluded_ids or [])
     clean_categories = [c for c in (focus_categories or []) if c]
@@ -301,7 +305,7 @@ def retrieve_hybrid_rrf(
     if not valid_docs:
         return {"retrieved": [], "missingSkills": query_tokens[:5], "fallbackNotice": None}
 
-    # 1. Focus Category Filter (prioritize matching categories even when pool < top_k)
+    # 1. Focus Category Filter (keep AI / GenAI out of non-AI roles unless explicitly selected)
     cat_fallback = False
     if clean_categories:
         filtered = [d for d in valid_docs if d.get("category") in clean_categories]
@@ -313,6 +317,9 @@ def retrieve_hybrid_rrf(
             notices.append(
                 f"Only {len(filtered)} approved question(s) in {', '.join(clean_categories)}; included closest matches from other topics."
             )
+    elif not _is_ai_role(target_role):
+        sde_pool = [d for d in valid_docs if d.get("category") != "AI / GenAI"]
+        candidates = sde_pool if len(sde_pool) >= top_k else valid_docs
     else:
         candidates = valid_docs
 
@@ -406,20 +413,33 @@ def retrieve_hybrid_rrf(
     scored_results.sort(key=lambda pair: pair[0], reverse=True)
     ordered_items = [item for _, item in scored_results]
 
-    # Enforce category diversity (max 2 per category when no filter is active)
-    max_per_bucket = 2 if not clean_categories else top_k
+    # Enforce fair bucket distribution:
+    # - Multiple focus categories: guarantee floor(top_k / K) per chosen category, then fill best RRF
+    # - Open search: cap any single category at 2 so one large bucket doesn't dominate
     top_candidates = []
     seen_ids = set()
     bucket_counts: Dict[str, int] = {}
 
-    for item in ordered_items:
-        bucket = item.get("category", "CS Fundamentals")
-        if bucket_counts.get(bucket, 0) < max_per_bucket:
-            top_candidates.append(item)
-            seen_ids.add(item["questionId"])
-            bucket_counts[bucket] = bucket_counts.get(bucket, 0) + 1
-        if len(top_candidates) == top_k:
-            break
+    if len(clean_categories) >= 2 and not cat_fallback:
+        min_per_bucket = max(1, top_k // len(clean_categories))
+        for item in ordered_items:
+            bucket = item.get("category", "CS Fundamentals")
+            if bucket in clean_categories and bucket_counts.get(bucket, 0) < min_per_bucket:
+                top_candidates.append(item)
+                seen_ids.add(item["questionId"])
+                bucket_counts[bucket] = bucket_counts.get(bucket, 0) + 1
+            if len(top_candidates) == top_k:
+                break
+    else:
+        max_per_bucket = 2 if not clean_categories else top_k
+        for item in ordered_items:
+            bucket = item.get("category", "CS Fundamentals")
+            if bucket_counts.get(bucket, 0) < max_per_bucket:
+                top_candidates.append(item)
+                seen_ids.add(item["questionId"])
+                bucket_counts[bucket] = bucket_counts.get(bucket, 0) + 1
+            if len(top_candidates) == top_k:
+                break
 
     for item in ordered_items:
         if len(top_candidates) >= top_k:
@@ -483,6 +503,7 @@ async def generate_rag_interview_package(
         top_k=num_questions,
         excluded_ids=excluded_ids,
         focus_categories=focus_categories,
+        target_role=role,
     )
 
     retrieved_docs = rag_result["retrieved"]

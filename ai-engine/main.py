@@ -182,34 +182,17 @@ def align_and_score_question(
     return int(final_score), aligned_breakdown
 
 
-def _is_templated_rubric(keypoints: List[str]) -> bool:
-    if not keypoints:
-        return True
-    first = keypoints[0].lower()
-    return (
-        "explains the exact technical mechanism of" in first
-        or "explains the core technical mechanism" in first
-    )
-
-
 async def evaluate_interview_submission(payload: GradeInterviewRequest) -> Dict[str, Any]:
     rubric_bundle = []
     ground_truth_keypoints_per_q: List[List[str]] = []
 
     for idx, item in enumerate(payload.qaPairs):
         rubric = item.gradingRubric or {}
-        raw_kps = rubric.get("expectedKeypoints") or []
-        is_templated = _is_templated_rubric(raw_kps)
-
-        keypoints = (
-            [
-                f"Core Mechanism & Architecture of: {item.question}",
-                f"Engineering Trade-offs (Latency / Memory / Complexity) for: {item.question}",
-                f"Edge Cases, Failure Modes & Mitigation for: {item.question}",
-            ]
-            if is_templated
-            else raw_kps
-        )
+        keypoints = rubric.get("expectedKeypoints") or [
+            f"Core technical mechanism of: {item.question}",
+            "Key engineering trade-offs (latency, memory, or complexity)",
+            "Edge cases and failure modes",
+        ]
         ground_truth_keypoints_per_q.append(keypoints)
 
         traps = rubric.get("commonCandidateTraps") or []
@@ -222,7 +205,6 @@ async def evaluate_interview_submission(payload: GradeInterviewRequest) -> Dict[
             "category": item.category,
             "difficulty": item.difficulty,
             "candidateAnswer": clean_ans,
-            "rubricIsTemplated": is_templated,
             "expectedKeypoints": [
                 {"keypointIndex": kp_i, "keypoint": kp_text}
                 for kp_i, kp_text in enumerate(keypoints)
@@ -244,7 +226,6 @@ async def evaluate_interview_submission(payload: GradeInterviewRequest) -> Dict[
     EVALUATION RULES:
     1. Return an evaluation object for EVERY `questionIndex` (0 to {len(payload.qaPairs) - 1}).
     2. Evaluate EVERY item in `expectedKeypoints` and return its matching `keypointIndex` (0, 1, 2...).
-       - If `rubricIsTemplated` is true, rewrite the `keypoint` string into the concrete technical fact or mechanism required for that question before labeling it.
     3. If `candidateAnswer` is '[NO ANSWER PROVIDED]', mark every keypoint 'missed'.
     4. In `evidence`, quote or concisely summarize the exact part of `candidateAnswer` that justifies your label.
     5. In `feedback`, write 2 direct, constructive sentences explaining what they nailed and what they missed.
@@ -287,17 +268,8 @@ async def evaluate_interview_submission(payload: GradeInterviewRequest) -> Dict[
         raw_kp_checks = judgment.get("keypointEvaluations", [])
         traps_hit = [] if unanswered else judgment.get("triggeredTraps", [])
 
-        reference_kps = ground_truth_keypoints_per_q[idx]
-        if _is_templated_rubric((item.gradingRubric or {}).get("expectedKeypoints", [])):
-            kp_by_idx = {
-                k.get("keypointIndex", i): k.get("keypoint")
-                for i, k in enumerate(raw_kp_checks)
-                if isinstance(k.get("keypointIndex", i), int) and k.get("keypoint")
-            }
-            reference_kps = [kp_by_idx.get(i) or reference_kps[i] for i in range(len(reference_kps))]
-
         q_score, aligned_kp_breakdown = align_and_score_question(
-            expected_keypoints=reference_kps,
+            expected_keypoints=ground_truth_keypoints_per_q[idx],
             llm_keypoint_checks=raw_kp_checks,
             triggered_traps=traps_hit,
             candidate_answer=item.answer,

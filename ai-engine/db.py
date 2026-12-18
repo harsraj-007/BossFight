@@ -57,7 +57,7 @@ genai_client = _engine.genai_client
 question_bank_col.create_index([("sourceUrl", ASCENDING), ("question", ASCENDING)], unique=True)
 question_bank_col.create_index([("status", ASCENDING), ("difficulty", ASCENDING), ("category", ASCENDING)])
 
-GEMINI_FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"]
+GEMINI_FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-3.5-flash-lite"]
 
 
 async def call_gemini_with_fallback(prompt: str, schema: Any, temperature: float = 0.0) -> tuple[Any, str]:
